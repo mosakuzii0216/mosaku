@@ -47,6 +47,9 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
 
+  // マウスのある画面か。スマホでは、急にキーボードを出さないために見る
+  const canFocus = matchMedia("(hover: hover)").matches;
+
   const editor = useEditor({
     // 本文が空のときだけ「ここに書く」を薄く出す。枠が無くても書く場所がわかる
     extensions: [
@@ -54,6 +57,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
       Placeholder.configure({ placeholder: "ここに書く" }),
     ],
     content: "<p></p>",
+    // 開いたら、そのまま本文に書ける
+    autofocus: canFocus,
   });
 
   const m = useMemos(editor);
