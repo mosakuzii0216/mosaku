@@ -8,6 +8,8 @@ export default defineConfig({
     baseURL: "http://localhost:5173",
     // 失敗したときだけ、何が起きたかを後から再生できる記録を残す
     trace: "retain-on-failure",
+    // 動きを減らす設定で開く。引き出しが滑り込む途中に押して、空振りしないように
+    reducedMotion: "reduce",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // テストの前にbackendとfrontendを立ち上げる。もう動いていればそれを使う
