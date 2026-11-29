@@ -17,6 +17,7 @@ import type { Memo } from "./memo/types";
 import "./App.css";
 import { Drawer } from "./Drawer";
 import { MemoList } from "./memo/MemoList";
+import { WrittenMap } from "./memo/WrittenMap";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { inviteMessage } from "./invitation/inviteMessage";
@@ -164,6 +165,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
               メモは今、この端末でだけ開けます。「設定」から登録すると、他の端末でも開けます
             </p>
           )}
+          {/* 書いた日は、見たいときだけ開く */}
+          <WrittenMap memos={m.memos} today={new Date()} />
           <TrashSection
             memos={m.trashed}
             isOpen={trash.isOpen}

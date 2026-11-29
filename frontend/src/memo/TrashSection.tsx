@@ -19,7 +19,7 @@ export function TrashSection({
   return (
     <>
       <h2>
-        <button className="trash-toggle" onClick={onToggle}>
+        <button className="fold-toggle" onClick={onToggle}>
           ゴミ箱 ({memos.length}) {isOpen ? "▲" : "▼"}
         </button>
       </h2>
