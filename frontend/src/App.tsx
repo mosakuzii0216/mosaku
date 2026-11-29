@@ -91,9 +91,11 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   };
 
   // 新しく書く時も、AIとの会話は最初から
-  const startNew = () => {
+  const startNew = async () => {
     ai.reset();
-    void m.startNew();
+    await m.startNew();
+    // 白紙にしたら、そのまま本文に書ける
+    if (canFocus) editor?.commands.focus();
   };
 
   // ログアウトしたら、名札が無い状態から読み直す(新しい匿名ユーザになる)
