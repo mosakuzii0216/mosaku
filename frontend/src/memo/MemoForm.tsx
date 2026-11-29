@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 type Props = {
   date: string;
+  // mosakuからの一言。今日の日記のときだけ渡ってくる
+  word?: string;
   title: string;
   status: string;
   isEditing: boolean;
@@ -12,6 +14,7 @@ type Props = {
 
 export function MemoForm({
   date,
+  word,
   title,
   status,
   isEditing,
@@ -24,6 +27,7 @@ export function MemoForm({
   return (
     <>
       <p className="memo-date">{date}</p>
+      {word && <p className="memo-word">{word}</p>}
       <input
         className="title-input"
         value={title}

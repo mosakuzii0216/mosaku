@@ -18,6 +18,8 @@ import "./App.css";
 import { Drawer } from "./Drawer";
 import { MemoList } from "./memo/MemoList";
 import { WrittenMap } from "./memo/WrittenMap";
+import { dayKey } from "./memo/mapDays";
+import { WORDS, pickWord } from "./word/words";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { inviteMessage } from "./invitation/inviteMessage";
@@ -68,6 +70,11 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
     day: "numeric",
     weekday: "short",
   });
+
+  // 今日の日記には、mosakuからの一言を添える。前の日の日記には出さない
+  const today = new Date();
+  const word =
+    dayKey(writtenAt) === dayKey(today) ? pickWord(WORDS, today) : undefined;
 
   // 一覧や検索結果から開いたら、検索も引き出しも閉じて、エディタに戻す
   const openMemo = (memo: Memo) => {
@@ -125,6 +132,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
         <div hidden={isSearching}>
           <MemoForm
             date={date}
+            word={word}
             title={m.title}
             status={m.status}
             isEditing={m.editingId !== null}

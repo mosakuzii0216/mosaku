@@ -61,4 +61,22 @@ describe("MemoForm", () => {
 
     expect(screen.getByText("保存中...")).not.toHaveClass("is-saved");
   });
+
+  it("一言を渡されたら、日付のすぐ下に出す", () => {
+    render(<MemoForm {...base} word="いま、本当はどうしたい？" />);
+
+    const word = screen.getByText("いま、本当はどうしたい？");
+    expect(word).toHaveClass("memo-word");
+    expect(screen.getByText("2026年10月12日(月)").nextElementSibling).toBe(
+      word,
+    );
+  });
+
+  it("一言が無ければ、日付のすぐ下はタイトルになる", () => {
+    render(<MemoForm {...base} />);
+
+    expect(screen.getByText("2026年10月12日(月)").nextElementSibling).toBe(
+      screen.getByRole("textbox"),
+    );
+  });
 });

@@ -38,6 +38,31 @@
   color: var(--accent);
 }
 
+/* mosakuからの一言。日付の下に、金の線を添えて小さく出す */
+.memo-word {
+  margin-top: var(--s2);
+  padding-left: var(--s3);
+  font-family: var(--heading);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  border-left: 2px solid var(--accent-border);
+}
+
+/* 開いたときに、一言がゆっくり浮かぶ。動きを減らす設定の人には動かさない */
+@media (prefers-reduced-motion: no-preference) {
+  .memo-word {
+    animation: word-in 1.2s ease-out;
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 .title-input {
   /* 枠も下線も外す。紙に書いた見出しに見せる */
   width: 100%;
