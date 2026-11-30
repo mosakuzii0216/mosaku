@@ -740,10 +740,16 @@
   overscroll-behavior: contain;
 }
 
-/* ゴミ箱は引き出しのいちばん下に寄せる */
+/* 書いた人ゴミ箱は、引き出しの下にいつも見せておく */
 .drawer-foot {
+  flex-shrink: 0;
   margin-top: auto;
-  padding-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+  /* 開いて長くなっても、高さの半分まで。あふれた分は、この中だけで送る */
+  max-height: 50%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* 未登録の案内。ゴミ箱の上に、金の線を添えて小さく出す */
