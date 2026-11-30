@@ -732,6 +732,14 @@
   border-radius: 999px;
 }
 
+/* 引き出しの中では、一覧だけを送る */
+.drawer > .memo-list {
+  /* flexの中の子は、普通は中身より小さくならない。0まで縮めてよいことにして、溢れた分を送る */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* ゴミ箱は引き出しのいちばん下に寄せる */
 .drawer-foot {
   margin-top: auto;
