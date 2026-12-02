@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeStars } from "./stars";
+import { makeShootingStar, makeStars } from "./stars";
 
 describe("makeStars", () => {
   const stars = makeStars(40);
@@ -42,5 +42,39 @@ describe("makeStars", () => {
     const delays = new Set(stars.map((star) => star.delay));
 
     expect(delays.size).toBe(40);
+  });
+});
+
+describe("makeShootingStar", () => {
+  // 流れるたびに違う所へ流れるので、200回流して確かめる
+  const shootings = Array.from({ length: 200 }, () => makeShootingStar());
+
+  it("左右どちらの余白にも流れる", () => {
+    const sides = new Set(shootings.map((shooting) => shooting.side));
+
+    expect(sides).toEqual(new Set(["left", "right"]));
+  });
+
+  it("本文から離れる向きへ、斜め下に流れる", () => {
+    for (const { side, angle } of shootings) {
+      if (side === "right") {
+        // 右下へ
+        expect(angle).toBeGreaterThanOrEqual(15);
+        expect(angle).toBeLessThan(35);
+      } else {
+        // 左下へ
+        expect(angle).toBeGreaterThan(145);
+        expect(angle).toBeLessThanOrEqual(165);
+      }
+    }
+  });
+
+  it("本文のきわや、空の下の方からは流れ始めない", () => {
+    for (const { x, y } of shootings) {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThan(0.9);
+      expect(y).toBeGreaterThanOrEqual(0.4);
+      expect(y).toBeLessThan(0.9);
+    }
   });
 });
