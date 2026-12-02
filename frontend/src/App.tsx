@@ -20,6 +20,7 @@ import { MemoList } from "./memo/MemoList";
 import { WrittenMap } from "./memo/WrittenMap";
 import { dayKey } from "./memo/mapDays";
 import { WORDS, pickWord } from "./word/words";
+import { NightSky } from "./sky/NightSky";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { inviteMessage } from "./invitation/inviteMessage";
@@ -161,6 +162,9 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
           />
         )}
       </div>
+
+      {/* 星は夜の書斎だけ */}
+      {theme === "yoru" && <NightSky />}
 
       <Drawer
         isOpen={isListOpen}

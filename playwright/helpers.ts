@@ -12,3 +12,13 @@ export async function createMemo(page: Page, title: string, body: string) {
 export async function openList(page: Page) {
   await page.getByRole("button", { name: "一覧", exact: true }).click();
 }
+
+// テーマを選んだ状態で開く
+export async function openWithTheme(page: Page, theme: string) {
+  await page.addInitScript(
+    (value) => localStorage.setItem("mosaku-theme", value),
+    theme,
+  );
+  await page.goto("/");
+  await expect(page.getByPlaceholder("タイトル")).toBeVisible();
+}

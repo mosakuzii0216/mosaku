@@ -852,6 +852,12 @@
   #root:has(.ai-pane) .memo-status {
     right: calc(360px + var(--s4));
   }
+
+  /* 星も、席(360px)を除いた余白に収める */
+  #root:has(.ai-pane) .sky {
+    --gutter: calc((100vw - 640px - 360px) / 2);
+    right: 360px;
+  }
 }
 
 /* まだ話していないときの案内。席の真ん中に置く */
