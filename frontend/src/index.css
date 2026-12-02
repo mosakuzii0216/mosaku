@@ -230,6 +230,25 @@
   }
 }
 
+/* 余白のない狭い画面では、文章の下に夜空を広げる。文章が伸びると、空は狭くなる */
+@media (max-width: 999px) {
+  .page:has(.sky) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .sky {
+    --gutter: 50%;
+    --height: 45svh;
+
+    position: relative;
+    flex: 1;
+    margin-inline: calc(var(--s4) * -1);
+    overflow: hidden;
+  }
+}
+
 /* 暁の丘。日の出前の丘に立って、明けていく空と、まだ眠っている街を見る */
 :root[data-theme="asa"] {
   color-scheme: dark;
