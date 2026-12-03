@@ -14,6 +14,32 @@ const countSides = (page: Page) =>
     };
   });
 
+// 流れ星を1つ流して、流れ始めと流れ終わりの位置を測る。
+// くじ(Math.random)の目を決めて、流れる所を決める
+async function shoot(page: Page, lottery: number) {
+  await page.evaluate((value) => {
+    Math.random = () => value;
+  }, lottery);
+  await page.clock.fastForward("03:00");
+  const shooting = page.locator(".shooting-star");
+  await expect(shooting).toHaveCount(1);
+
+  const path = await shooting.evaluate((el) => {
+    // 流れる動きを止めて、流れ始め(0秒)と流れ終わり(1秒)に合わせて測る
+    const [flow] = el.getAnimations();
+    if (!flow) return null;
+    flow.pause();
+    flow.currentTime = 0;
+    const start = el.getBoundingClientRect().toJSON();
+    flow.currentTime = 1000;
+    const end = el.getBoundingClientRect().toJSON();
+    return { start, end };
+  });
+  // 動きが無い(CSSが無い)ときはnull
+  expect(path).not.toBeNull();
+  return path!;
+}
+
 test("夜の書斎では、星が40個、上から下まで散らばる", async ({ page }) => {
   await openWithTheme(page, "yoru");
   const stars = page.locator(".star");
@@ -71,5 +97,40 @@ test.describe("動きを減らさない設定", () => {
     const before = await brightness();
     await expect.poll(brightness).not.toBe(before);
     await expect(star).not.toHaveCSS("animation-delay", "0s");
+  });
+
+  test("流れ星は、右の余白では本文から離れて右下へ流れる", async ({ page }) => {
+    await page.clock.install();
+    await openWithTheme(page, "yoru");
+    const text = (await page.locator(".editor").boundingBox())!;
+
+    // くじの目が大きいと、右の余白の、本文にいちばん近い所から流れる
+    const { start, end } = await shoot(page, 0.99);
+
+    expect(start.left).toBeGreaterThanOrEqual(text.x + text.width);
+    expect(end.left).toBeGreaterThan(start.left);
+    expect(end.top).toBeGreaterThan(start.top);
+  });
+
+  test("左の余白では、本文から離れて左下へ流れる", async ({ page }) => {
+    await page.clock.install();
+    await openWithTheme(page, "yoru");
+    const text = (await page.locator(".editor").boundingBox())!;
+
+    const { start, end } = await shoot(page, 0.4);
+
+    expect(start.right).toBeLessThanOrEqual(text.x);
+    expect(end.right).toBeLessThan(start.right);
+    expect(end.top).toBeGreaterThan(start.top);
+  });
+
+  test("流れ星は、流れ終わると消える", async ({ page }) => {
+    await page.clock.install();
+    await openWithTheme(page, "yoru");
+
+    await page.clock.fastForward("03:00");
+    const shooting = page.locator(".shooting-star");
+    await expect(shooting).toHaveCount(1);
+    await expect(shooting).toHaveCount(0);
   });
 });

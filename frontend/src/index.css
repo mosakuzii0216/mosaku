@@ -230,6 +230,30 @@
   }
 }
 
+/* 流れ星。細い光の線が、本文から離れる向きへすっと流れて消える */
+.shooting-star {
+  position: absolute;
+  width: 120px;
+  height: 1px;
+  /* 右の端が頭。後ろへいくほど薄くなって、尾を引く */
+  background: linear-gradient(to right, transparent, var(--text-h));
+  /* 流れ終わったら、見えない姿のままにする。消えるまでの間に光らないように */
+  animation: shoot 1s ease-out forwards;
+}
+
+@keyframes shoot {
+  from {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(160px);
+  }
+}
+
 /* 余白のない狭い画面では、文章の下に夜空を広げる。文章が伸びると、空は狭くなる */
 @media (max-width: 999px) {
   .page:has(.sky) {
