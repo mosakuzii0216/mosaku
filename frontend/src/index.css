@@ -167,6 +167,38 @@
   }
 }
 
+/* 光の粒。光の中を、ほこりや花粉のような小さな粒がゆっくり昇っては消える */
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffeedd;
+  box-shadow: 0 0 6px 1px rgba(255, 214, 170, 0.45);
+  /* 動きを減らす設定では、この明るさで止まって見える */
+  opacity: 0.6;
+}
+
+/* 昇る速さと始まりは、粒ごとにtsxで決める */
+@media (prefers-reduced-motion: no-preference) {
+  .mote {
+    animation: rise 20s ease-in-out infinite;
+  }
+}
+
+/* 下の方で現れて、80px昇るあいだに消える */
+@keyframes rise {
+  from {
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+
 /* 夜の書斎。灯りを落とした部屋に、暖かい字と金の差し色 */
 :root[data-theme="yoru"] {
   color-scheme: dark;
@@ -198,7 +230,7 @@
   );
 }
 
-/* 夜空。星は本文に重ねず、左右の余白だけに置く */
+/* 星や光の粒を置く空。本文に重ねず、左右の余白だけに置く */
 .sky {
   /* 本文(640px)の左右に残る、余白の幅 */
   --gutter: calc((100vw - 640px) / 2);
