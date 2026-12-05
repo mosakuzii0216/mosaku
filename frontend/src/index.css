@@ -199,6 +199,38 @@
   }
 }
 
+/* 光の筋。左上から差す3本が、それぞれの間合いでゆっくり明るくなっては暗くなる */
+.rays {
+  --ray: rgba(255, 232, 205, 0.1);
+
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* 左上ほど明るく、離れるほど暗い。森の空気(body::before)と同じ形に切り抜く */
+  mask-image: radial-gradient(ellipse at 25% 0%, #000 12%, transparent 72%);
+}
+
+/* 普段は見えない。明るくなると、森の空気の光の筋が濃くなって見える */
+.ray {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* 明るくなる間合いは、筋ごとにTSXで決める */
+@media (prefers-reduced-motion: no-preference) {
+  .ray {
+    animation: brightten 11s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes brightten {
+  to {
+    opacity: 1;
+  }
+}
+
 /* 夜の書斎。灯りを落とした部屋に、暖かい字と金の差し色 */
 :root[data-theme="yoru"] {
   color-scheme: dark;
