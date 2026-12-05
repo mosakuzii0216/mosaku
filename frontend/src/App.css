@@ -252,6 +252,24 @@
   }
 }
 
+/* 書いている間は、周りを薄くする。書いた字と背景だけが残る */
+.page.is-writing :is(.app-head, .memo-date, .memo-word, .editor-actions),
+.page.is-writing .title-input:placeholder-shown {
+  opacity: 0.15;
+}
+
+/* 描き始めたら、ゆっくり薄くなる。マウスを動かしたら、すぐ戻る */
+@media (prefers-reduced-motion: no-preference) {
+  .page :is(.app-head, .memo-date, .memo-word, .editor-actions, .title-input) {
+    transition: opacity 0.4s ease;
+  }
+
+  .page.is-writing
+    :is(.app-head, .memo-date, .memo-word, .editor-actions, .title-input) {
+    transition: opacity 1.5s ease 0.5s;
+  }
+}
+
 .memo-open {
   /* 枠を外して、区切り線だけ */
   flex: 1;

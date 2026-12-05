@@ -24,6 +24,7 @@ import { NightSky } from "./sky/NightSky";
 import { ForestLight } from "./sky/ForestLight";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
+import { useWriting } from "./useWriting";
 import { inviteMessage } from "./invitation/inviteMessage";
 import { InvitationPanel } from "./invitation/InvitationPanel";
 import {
@@ -67,6 +68,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   const trash = useTrash(m.trashed);
   const me = useMe();
   const ai = useAi();
+  // 書いている間は、周りを薄くする
+  const writing = useWriting();
 
   // 開いているメモを書いた日。新しく書くなら今日。例：2026年10月12日(月)
   const editing = m.memos.find((memo) => memo.id === m.editingId);
@@ -118,7 +121,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   });
 
   return (
-    <div className="page">
+    <div className={writing.isWriting ? "page is-writing" : "page"}>
       {/* 引き出しや招待が開いているあいだ、奥は押せないようにする */}
       <div inert={isListOpen || isInviteOpen}>
         <AppHeader
@@ -148,7 +151,12 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
             onTitleChange={m.changeTitle}
             onNew={startNew}
           >
-            <EditorContent editor={editor} />
+            {/* 本文を打ち始めたら、周りを薄くする。本文から離れたら戻す */}
+            <EditorContent
+              editor={editor}
+              onInput={writing.start}
+              onBlur={writing.stop}
+            />
           </MemoForm>
         </div>
 
