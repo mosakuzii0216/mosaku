@@ -67,16 +67,54 @@ describe("MemoForm", () => {
 
     const word = screen.getByText("いま、本当はどうしたい？");
     expect(word).toHaveClass("memo-word");
-    expect(screen.getByText("2026年10月12日(月)").nextElementSibling).toBe(
-      word,
-    );
+    // 一言のすぐ上が、日付の行
+    expect(word.previousElementSibling).toHaveTextContent("2026年10月12日(月)");
   });
 
   it("一言が無ければ、日付のすぐ下はタイトルになる", () => {
     render(<MemoForm {...base} />);
 
-    expect(screen.getByText("2026年10月12日(月)").nextElementSibling).toBe(
-      screen.getByRole("textbox"),
+    expect(
+      screen.getByRole("textbox").previousElementSibling,
+    ).toHaveTextContent("2026年10月12日(月)");
+  });
+
+  it("前の日記があれば、「前の日記」を押して開ける", async () => {
+    const onPrev = vi.fn();
+    render(<MemoForm {...base} onPrev={onPrev} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "前の日記" }));
+
+    expect(onPrev).toHaveBeenCalledOnce();
+  });
+
+  it("次の日記があれば、「次の日記」を押して開ける", async () => {
+    const onNext = vi.fn();
+    render(<MemoForm {...base} onNext={onNext} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "次の日記" }));
+
+    expect(onNext).toHaveBeenCalledOnce();
+  });
+
+  it("送る先が無ければ、矢印は押せない", () => {
+    render(<MemoForm {...base} />);
+
+    expect(screen.getByRole("button", { name: "前の日記" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "次の日記" })).toBeDisabled();
+  });
+
+  // 日付の行ごと、書いている間は薄くなる
+  it("矢印は、日付と同じ行に置く", () => {
+    render(<MemoForm {...base} onPrev={() => {}} onNext={() => {}} />);
+
+    const row = screen.getByText("2026年10月12日(月)").parentElement;
+    expect(row).toHaveClass("memo-date");
+    expect(row).toContainElement(
+      screen.getByRole("button", { name: "前の日記" }),
+    );
+    expect(row).toContainElement(
+      screen.getByRole("button", { name: "次の日記" }),
     );
   });
 });

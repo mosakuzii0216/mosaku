@@ -9,6 +9,8 @@ type Props = {
   isEditing: boolean;
   onTitleChange: (title: string) => void;
   onNew: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
   children: ReactNode;
 };
 
@@ -20,13 +22,35 @@ export function MemoForm({
   isEditing,
   onTitleChange,
   onNew,
+  // 前の日記・次の日記へ送る。送る先が無いときは渡ってこない
+  onPrev,
+  onNext,
   children,
 }: Props) {
   // 保存が終わった知らせにだけ、墨の印を付ける
   const isSaved = status === "保存しました" || status === "更新しました";
   return (
     <>
-      <p className="memo-date">{date}</p>
+      {/* 日付の行の右の端に、前の日記と次の日記へ送る矢印を置く */}
+      <p className="memo-date">
+        <span>{date}</span>
+        <button
+          className="day-step"
+          aria-label="前の日記"
+          disabled={!onPrev}
+          onClick={onPrev}
+        >
+          ‹
+        </button>
+        <button
+          className="day-step"
+          aria-label="次の日記"
+          disabled={!onNext}
+          onClick={onNext}
+        >
+          ›
+        </button>
+      </p>
       {word && <p className="memo-word">{word}</p>}
       <input
         className="title-input"
