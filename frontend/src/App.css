@@ -336,6 +336,7 @@
 }
 
 .memo-pin,
+.memo-more,
 .memo-delete {
   font: inherit;
   color: var(--text);
@@ -349,6 +350,7 @@
 }
 
 .memo-pin:hover,
+.memo-more:hover,
 .memo-delete:hover {
   opacity: 1;
 }
@@ -357,6 +359,47 @@
 .memo-pin[aria-pressed="true"] {
   color: var(--accent);
   opacity: 1;
+}
+
+/* 「...」の絵をボタンの真ん中に置く */
+.memo-more svg {
+  display: block;
+}
+
+/* 「...」を押すと、行の右に横並びで出る。下に出すと、一番下の行で隠れるから */
+.memo-actions {
+  position: absolute;
+  top: 50%;
+  /* 「...」(幅32px)の左に出す */
+  right: calc(var(--s6) + var(--s1));
+  translate: 0 -50%;
+  display: flex;
+  gap: var(--s1);
+  padding: var(--s1);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.memo-actions button {
+  padding: var(--s1) var(--s3);
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-h);
+  background: none;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.memo-actions button:hover {
+  background: var(--accent-bg);
+}
+
+/* ピン留めの印。タイトルの前にアクセントの色で小さく出す */
+.pin-icon {
+  margin-right: var(--s1);
+  color: var(--accent);
 }
 
 .memo-list {
@@ -369,6 +412,8 @@
 }
 
 .memo-list li {
+  /* 「...」で出る横並びをこの行に合わせて置く */
+  position: relative;
   display: flex;
   gap: var(--s2);
 }
