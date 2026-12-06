@@ -205,4 +205,71 @@ describe('MemoService', () => {
     expect(await service.search('user-1', '')).toHaveLength(0);
     expect(await service.search('user-1', '   ')).toHaveLength(0);
   });
+
+  describe('ピン留め', () => {
+    // 書いたのは12月1日ということにする。ピン留めしても、この日のまま残るかを見る
+    const writtenAt = new Date('2026-12-01T12:00:00.000Z');
+
+    async function write(userId: string) {
+      const memo = await service.create({
+        title: '買い物',
+        content: { type: 'doc', content: [] },
+        userId,
+      });
+      return prisma.memo.update({
+        where: { id: memo.id },
+        data: { updatedAt: writtenAt },
+      });
+    }
+
+    it('pin()は自分のメモをピン留めする', async () => {
+      const memo = await write('user-1');
+
+      const pinned = await service.pin('user-1', memo.id);
+
+      expect(pinned.pinnedAt).toBeInstanceOf(Date);
+    });
+
+    it('unpin()はピン留めを外す', async () => {
+      const memo = await write('user-1');
+      await service.pin('user-1', memo.id);
+
+      const unpinned = await service.unpin('user-1', memo.id);
+
+      expect(unpinned.pinnedAt).toBeNull();
+    });
+
+    // ピン留めは書いたことにしない。一覧の日付も並びも変えないため
+    it('pin()もunpin()も、最後に書いた日(updatedAt)を変えない', async () => {
+      const memo = await write('user-1');
+
+      const pinned = await service.pin('user-1', memo.id);
+      expect(pinned.updatedAt).toEqual(writtenAt);
+
+      const unpinned = await service.unpin('user-1', memo.id);
+      expect(unpinned.updatedAt).toEqual(writtenAt);
+    });
+
+    it('pin()は他人のメモをピン留めしない', async () => {
+      const memo = await write('user-2');
+
+      await expect(service.pin('user-1', memo.id)).rejects.toThrow(
+        NotFoundException,
+      );
+
+      const saved = await prisma.memo.findUniqueOrThrow({
+        where: { id: memo.id },
+      });
+      expect(saved.pinnedAt).toBeNull();
+    });
+
+    it('pin()はゴミ箱のメモをピン留めしない', async () => {
+      const memo = await write('user-1');
+      await service.remove('user-1', memo.id);
+
+      await expect(service.pin('user-1', memo.id)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
 });

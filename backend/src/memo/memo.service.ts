@@ -80,6 +80,35 @@ export class MemoService {
     return this.prisma.memo.findUniqueOrThrow({ where: { id } });
   }
 
+  // ピン留めする。一覧の一番上に並ぶ
+  async pin(userId: string, id: string): Promise<Memo> {
+    return this.setPinnedAt(userId, id, new Date());
+  }
+
+  // ピン留めを外す。一覧の書き換えた順の場所に戻る
+  async unpin(userId: string, id: string): Promise<Memo> {
+    return this.setPinnedAt(userId, id, null);
+  }
+
+  private async setPinnedAt(
+    userId: string,
+    id: string,
+    pinnedAt: Date | null,
+  ): Promise<Memo> {
+    const memo = await this.prisma.memo.findFirst({
+      where: { id, userId, trashedAt: null },
+    });
+    if (!memo) {
+      throw new NotFoundException();
+    }
+    // ピン留めは書き換えでは無いので、最後に書いた日(updateAt)は元のままにする。
+    // 渡さないと、Prismaが今の時刻に変えてしまう
+    return this.prisma.memo.update({
+      where: { id },
+      data: { pinnedAt, updatedAt: memo.updatedAt },
+    });
+  }
+
   // ゴミ箱の中身だけ完全に消す。復元できない。
   async purge(userId: string, id: string): Promise<void> {
     const { count } = await this.prisma.memo.deleteMany({

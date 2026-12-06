@@ -19,6 +19,7 @@ model Memo {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
   trashedAt   DateTime? @map("trashed_at")
+  pinnedAt    DateTime? @map("pinned_at")
   userId      String    @map("user_id")
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   contentText String?   @map("content_text")
