@@ -35,6 +35,8 @@
 .memo-date {
   display: flex;
   align-items: center;
+  /* 矢印の丸が、くっつかないように */
+  gap: var(--s1);
   font-size: 13px;
   letter-spacing: 0.12em;
   color: var(--accent);
@@ -45,7 +47,7 @@
   margin-right: auto;
 }
 
-/* 前と次の日記へ送る矢印。指で押しやすいよう、見た目より広く取る */
+/* 前と次の日記へ送る矢印。指で押しやすいよう、広めに取る */
 .day-step {
   padding: var(--s2) var(--s3);
   /* 広くとった分で、行が高くならないようにする */
@@ -55,7 +57,9 @@
   line-height: 1;
   color: inherit;
   background: none;
-  border: none;
+  /* 星や光の粒に紛れないように、ヘッダーのボタンと同じ丸い線で囲む */
+  border: 1px solid var(--border);
+  border-radius: 999px;
   cursor: pointer;
 }
 
