@@ -31,11 +31,37 @@
   min-width: 6em;
 }
 
-/* 日付は小さく、タイトルの上に置く */
+/* 日付は小さく、タイトルの上に置く。右の端に、前と次の日記へ送る矢印 */
 .memo-date {
+  display: flex;
+  align-items: center;
   font-size: 13px;
   letter-spacing: 0.12em;
   color: var(--accent);
+}
+
+/* 日付のあとを空けて、矢印を右の端へ寄せる */
+.memo-date span {
+  margin-right: auto;
+}
+
+/* 前と次の日記へ送る矢印。指で押しやすいよう、見た目より広く取る */
+.day-step {
+  padding: var(--s2) var(--s3);
+  /* 広くとった分で、行が高くならないようにする */
+  margin-block: calc(var(--s2) * -1);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* 送る先が無い矢印は見せない。場所は残して、もう片方が動かないようにする */
+.day-step:disabled {
+  visibility: hidden;
 }
 
 /* mosakuからの一言。日付の下に、金の線を添えて小さく出す */
@@ -197,7 +223,8 @@
 /* マウスを乗せたら縁をアクセントの色に。指で触る端末では出さない(触ったあと色が残るから) */
 @media (hover: hover) {
   .ghost-button:hover,
-  .menu-trigger:hover {
+  .menu-trigger:hover,
+  .day-step:hover {
     color: var(--text-h);
     border-color: var(--accent-border);
   }

@@ -19,6 +19,7 @@ import { Drawer } from "./Drawer";
 import { MemoList } from "./memo/MemoList";
 import { WrittenMap } from "./memo/WrittenMap";
 import { dayKey } from "./memo/mapDays";
+import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
 import { NightSky } from "./sky/NightSky";
 import { ForestLight } from "./sky/ForestLight";
@@ -89,6 +90,9 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   const word =
     dayKey(writtenAt) === dayKey(today) ? pickWord(WORDS, today) : undefined;
 
+  // 書いた日の順で、前の日記と次の日記
+  const { prev, next } = neighbors(m.memos, m.editingId);
+
   // 一覧や検索結果から開いたら、検索も引き出しも閉じて、エディタに戻す
   const openMemo = (memo: Memo) => {
     // 別の日記を開いたら、AIとの会話は最初から
@@ -153,6 +157,9 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
             isEditing={m.editingId !== null}
             onTitleChange={m.changeTitle}
             onNew={startNew}
+            onPrev={prev && (() => openMemo(prev))}
+            // 一番新しい日記の次は、白紙のページ。白紙のページには次が無い
+            onNext={next ? () => openMemo(next) : editing && startNew}
           >
             {/* 本文を打ち始めたら、周りを薄くする。本文から離れたら戻す */}
             <EditorContent
