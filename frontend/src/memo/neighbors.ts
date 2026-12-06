@@ -2,7 +2,7 @@ import type { Memo } from "./types";
 
 // 開いている日記の、前の日記と次の日記。書いた日(createdAt)の順で探す
 export function neighbors(memos: Memo[], id: string | null) {
-  // 書いた順(古い順)に並べ直す。一覧は書き換えた順で届くので、そのままでは使えない
+  // 書いた順(古い順)に並べ直す。一覧はピン留めと書き換えた順で届くので、そのままでは使えない
   const sorted = memos.toSorted(
     (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
   );

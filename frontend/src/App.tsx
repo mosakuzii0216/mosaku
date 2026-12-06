@@ -197,6 +197,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
           editingId={m.editingId}
           onOpen={openMemo}
           onRemove={m.remove}
+          onTogglePin={m.togglePin}
         />
         <div className="drawer-foot">
           {/* 未登録のうちは、メモがこの端末にしか無いことを伝える */}

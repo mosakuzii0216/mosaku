@@ -128,6 +128,21 @@ export function useMemos(editor: Editor | null) {
     }
   };
 
+  // ピン留めしていれば外す。していなければ留める。
+  const togglePin = async (memo: Memo) => {
+    try {
+      if (memo.pinnedAt !== null) {
+        await apiMemoRepository.unpin(memo.id);
+      } else {
+        await apiMemoRepository.pin(memo.id);
+      }
+      // 並べ直すのはサーバ。新しい並びをもらい直す。
+      await reload();
+    } catch (e) {
+      setStatus(`失敗: ${String(e)}`);
+    }
+  };
+
   return {
     memos,
     trashed,
@@ -143,5 +158,6 @@ export function useMemos(editor: Editor | null) {
     remove,
     restore,
     purge,
+    togglePin,
   };
 }

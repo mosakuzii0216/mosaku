@@ -18,4 +18,6 @@ export interface MemoRepository {
   restore(id: string): Promise<Memo>;
   purge(id: string): Promise<void>;
   search(q: string): Promise<Memo[]>;
+  pin(id: string): Promise<Memo>;
+  unpin(id: string): Promise<Memo>;
 }

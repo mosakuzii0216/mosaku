@@ -81,4 +81,22 @@ export const apiMemoRepository: MemoRepository = {
     if (!res.ok) throw new Error(`search failed: ${res.status}`);
     return res.json() as Promise<Memo[]>;
   },
+
+  async pin(id) {
+    const res = await fetch(`${API_BASE}/memos/${id}/pin`, {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error(`pin failed: ${res.status}`);
+    return res.json() as Promise<Memo>;
+  },
+
+  async unpin(id) {
+    const res = await fetch(`${API_BASE}/memos/${id}/pin`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error(`unpin failed: ${res.status}`);
+    return res.json() as Promise<Memo>;
+  },
 };
