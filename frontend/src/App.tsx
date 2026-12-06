@@ -25,6 +25,7 @@ import { ForestLight } from "./sky/ForestLight";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { useWriting } from "./useWriting";
+import { keepAtEye } from "./keepAtEye";
 import { inviteMessage } from "./invitation/inviteMessage";
 import { InvitationPanel } from "./invitation/InvitationPanel";
 import {
@@ -62,6 +63,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
     content: "<p></p>",
     // 開いたら、そのまま本文に書ける
     autofocus: canFocus,
+    // 書いている行が、画面の下へ沈まないようにする
+    editorProps: { handleScrollToSelection: keepAtEye },
   });
 
   const m = useMemos(editor);

@@ -2,7 +2,7 @@
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
-  padding: var(--s5) var(--s4) var(--s7);
+  padding: var(--s5) var(--s4) calc(100vh / 3);
   box-sizing: border-box;
   text-align: left;
 }
