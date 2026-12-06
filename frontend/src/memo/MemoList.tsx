@@ -5,9 +5,17 @@ type Props = {
   editingId: string | null;
   onOpen: (memo: Memo) => void;
   onRemove: (memo: Memo) => void;
+  // ピン留めを押したとき。渡さなければ(検索結果)、ピン留めは出さない
+  onTogglePin?: (memo: Memo) => void;
 };
 
-export function MemoList({ memos, editingId, onOpen, onRemove }: Props) {
+export function MemoList({
+  memos,
+  editingId,
+  onOpen,
+  onRemove,
+  onTogglePin,
+}: Props) {
   // 初めて開いた人に、ここが何の場所かを伝える
   if (memos.length === 0) {
     return <p className="empty">書いたメモは、ここに並びます</p>;
@@ -22,7 +30,7 @@ export function MemoList({ memos, editingId, onOpen, onRemove }: Props) {
             onClick={() => onOpen(memo)}
           >
             <span className="memo-title">{memo.title || "(無題)"}</span>
-            {/* 最後に書いた日と、本文の書き出し。一覧は最後に書いた順なので、日付もその順に並ぶ */}
+            {/* 最後に書いた日と、本文の書き出し。ピン留めより下は最後に書いた順なので、日付もその順に並ぶ */}
             <span className="memo-meta">
               <time dateTime={memo.updatedAt}>
                 {new Date(memo.updatedAt).toLocaleDateString("ja-JP")}
@@ -30,6 +38,16 @@ export function MemoList({ memos, editingId, onOpen, onRemove }: Props) {
               {memo.contentText}
             </span>
           </button>
+          {onTogglePin && (
+            <button
+              className="memo-pin"
+              aria-pressed={memo.pinnedAt !== null}
+              aria-label={`${memo.title}をピン留め`}
+              onClick={() => onTogglePin(memo)}
+            >
+              ピン留め
+            </button>
+          )}
           <button
             className="memo-delete"
             onClick={() => onRemove(memo)}

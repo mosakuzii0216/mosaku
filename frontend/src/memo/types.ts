@@ -5,6 +5,7 @@ export type Memo = {
   createdAt: string;
   updatedAt: string;
   trashedAt: string | null;
+  pinnedAt: string | null;
   contentText: string | null;
 };
 

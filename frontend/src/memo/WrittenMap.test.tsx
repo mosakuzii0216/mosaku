@@ -12,6 +12,7 @@ const memoAt = (date: Date): Memo => ({
   createdAt: date.toISOString(),
   updatedAt: date.toISOString(),
   trashedAt: null,
+  pinnedAt: null,
   contentText: null,
 });
 

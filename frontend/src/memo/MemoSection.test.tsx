@@ -10,6 +10,7 @@ const makeMemo = (id: string, title: string): Memo => ({
   createdAt: "2026-09-25T00:00:00.000Z",
   updatedAt: "2026-09-25T00:00:00.000Z",
   trashedAt: null,
+  pinnedAt: null,
   contentText: null,
 });
 

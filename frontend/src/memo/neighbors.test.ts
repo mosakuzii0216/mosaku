@@ -11,6 +11,7 @@ function diary(id: string, createdAt: string): Memo {
     createdAt,
     updatedAt: createdAt,
     trashedAt: null,
+    pinnedAt: null,
     contentText: null,
   };
 }

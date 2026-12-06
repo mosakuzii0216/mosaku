@@ -11,6 +11,7 @@ async function fillDrawer(page: Page) {
     createdAt: now,
     updatedAt: now,
     trashedAt,
+    pinnedAt: null,
     contentText: "本文",
   });
   const memos = Array.from({ length: 30 }, (_, i) =>
