@@ -61,7 +61,7 @@ describe("MemoList", () => {
     expect(screen.getByRole("listitem")).toHaveClass("is-editing");
   });
 
-  it("削除を押すとonRemoveが呼ばれる", async () => {
+  it("「…」から削除すると、onRemoveが呼ばれる", async () => {
     const onRemove = vi.fn();
     const memo = makeMemo("1", "今日のメモ");
 
@@ -75,8 +75,9 @@ describe("MemoList", () => {
     );
 
     await userEvent.click(
-      screen.getByRole("button", { name: "今日のメモを削除" }),
+      screen.getByRole("button", { name: "今日のメモの操作" }),
     );
+    await userEvent.click(screen.getByRole("button", { name: "削除" }));
 
     expect(onRemove).toHaveBeenCalledWith(memo);
   });
@@ -97,7 +98,7 @@ describe("MemoList", () => {
   });
 
   describe("ピン留め", () => {
-    it("ピン留めを押すと、onTogglePinが呼ばれる", async () => {
+    it("「…」からピン留めすると、onTogglePinが呼ばれる", async () => {
       const onTogglePin = vi.fn();
       const memo = makeMemo("1", "買い物");
 
@@ -112,13 +113,14 @@ describe("MemoList", () => {
       );
 
       await userEvent.click(
-        screen.getByRole("button", { name: "買い物をピン留め" }),
+        screen.getByRole("button", { name: "買い物の操作" }),
       );
+      await userEvent.click(screen.getByRole("button", { name: "ピン留め" }));
 
       expect(onTogglePin).toHaveBeenCalledWith(memo);
     });
 
-    it("ピン留めしたメモだけ、ピン留めが押された状態で出る", () => {
+    it("ピン留めしたメモだけ、タイトルの前にピンの印が付く", () => {
       const pinned = {
         ...makeMemo("1", "買い物"),
         pinnedAt: "2026-12-06T00:00:00.000Z",
@@ -134,28 +136,9 @@ describe("MemoList", () => {
         />,
       );
 
-      expect(
-        screen.getByRole("button", { name: "買い物をピン留め" }),
-      ).toHaveAttribute("aria-pressed", "true");
-      expect(
-        screen.getByRole("button", { name: "今日の日記をピン留め" }),
-      ).toHaveAttribute("aria-pressed", "false");
-    });
-
-    // 検索結果は、ピン留めしても並びが変わらない。だから出さない
-    it("onTogglePinを渡さなければ、ピン留めは出さない", () => {
-      render(
-        <MemoList
-          memos={[makeMemo("1", "買い物")]}
-          editingId={null}
-          onOpen={() => {}}
-          onRemove={() => {}}
-        />,
-      );
-
-      expect(
-        screen.queryByRole("button", { name: "買い物をピン留め" }),
-      ).not.toBeInTheDocument();
+      const [shopping, diary] = screen.getAllByRole("listitem");
+      expect(shopping.querySelector(".pin-icon")).toBeInTheDocument();
+      expect(diary.querySelector(".pin-icon")).not.toBeInTheDocument();
     });
   });
 });

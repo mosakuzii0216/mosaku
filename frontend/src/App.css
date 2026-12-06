@@ -335,7 +335,6 @@
   margin-right: var(--s2);
 }
 
-.memo-pin,
 .memo-more,
 .memo-delete {
   font: inherit;
@@ -349,15 +348,8 @@
   opacity: 0.4;
 }
 
-.memo-pin:hover,
 .memo-more:hover,
 .memo-delete:hover {
-  opacity: 1;
-}
-
-/* ピン留めしているメモは、印をアクセントの色で濃く出す */
-.memo-pin[aria-pressed="true"] {
-  color: var(--accent);
   opacity: 1;
 }
 

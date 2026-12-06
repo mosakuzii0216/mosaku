@@ -1,4 +1,6 @@
 import type { Memo } from "./types";
+import { Pin } from "lucide-react";
+import { MemoActions } from "./MemoActions";
 
 type Props = {
   memos: Memo[];
@@ -29,7 +31,10 @@ export function MemoList({
             aria-label={memo.title || "(無題)"}
             onClick={() => onOpen(memo)}
           >
-            <span className="memo-title">{memo.title || "(無題)"}</span>
+            <span className="memo-title">
+              {memo.pinnedAt && <Pin className="pin-icon" size={12} />}
+              {memo.title || "(無題)"}
+            </span>
             {/* 最後に書いた日と、本文の書き出し。ピン留めより下は最後に書いた順なので、日付もその順に並ぶ */}
             <span className="memo-meta">
               <time dateTime={memo.updatedAt}>
@@ -38,23 +43,11 @@ export function MemoList({
               {memo.contentText}
             </span>
           </button>
-          {onTogglePin && (
-            <button
-              className="memo-pin"
-              aria-pressed={memo.pinnedAt !== null}
-              aria-label={`${memo.title}をピン留め`}
-              onClick={() => onTogglePin(memo)}
-            >
-              ピン留め
-            </button>
-          )}
-          <button
-            className="memo-delete"
-            onClick={() => onRemove(memo)}
-            aria-label={`${memo.title}を削除`}
-          >
-            削除
-          </button>
+          <MemoActions
+            memo={memo}
+            onRemove={onRemove}
+            onTogglePin={onTogglePin}
+          />
         </li>
       ))}
     </ul>
