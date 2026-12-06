@@ -25,7 +25,10 @@ export class MemoService {
   async findAll(userId: string): Promise<Memo[]> {
     return this.prisma.memo.findMany({
       where: { userId, trashedAt: null },
-      orderBy: { updatedAt: 'desc' },
+      orderBy: [
+        { pinnedAt: { sort: 'desc', nulls: 'last' } },
+        { updatedAt: 'desc' },
+      ],
     });
   }
 

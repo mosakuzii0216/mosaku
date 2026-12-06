@@ -132,4 +132,66 @@ describe('Memo (e2e)', () => {
       .send({ title: 'あ'.repeat(101), content: { type: 'doc', content: [] } })
       .expect(400);
   });
+
+  describe('ピン留め', () => {
+    // メモを書いて、idを返す
+    async function write(
+      agent: ReturnType<typeof request.agent>,
+      title: string,
+    ) {
+      const res = await agent
+        .post('/memos')
+        .send({ title, content: { type: 'doc', content: [] } })
+        .expect(201);
+      return res.body.id as string;
+    }
+
+    // 一覧のタイトルを、並んでいる順に
+    async function titles(agent: ReturnType<typeof request.agent>) {
+      const res = await agent.get('/memos').expect(200);
+      return res.body.map((memo: { title: string }) => memo.title);
+    }
+
+    it('POST /memos/:id/pin でピン留めしたメモは、一覧の先頭に来る', async () => {
+      const agent = request.agent(app.getHttpServer());
+      const shopping = await write(agent, '買い物');
+      await write(agent, '今日の日記');
+
+      await agent.post(`/memos/${shopping}/pin`).expect(201);
+
+      expect(await titles(agent)).toEqual(['買い物', '今日の日記']);
+    });
+
+    it('DELETE /memos/:id/pin で外すと、書き換えた順に戻る', async () => {
+      const agent = request.agent(app.getHttpServer());
+      const shopping = await write(agent, '買い物');
+      await write(agent, '今日の日記');
+      await agent.post(`/memos/${shopping}/pin`).expect(201);
+
+      await agent.delete(`/memos/${shopping}/pin`).expect(200);
+
+      expect(await titles(agent)).toEqual(['今日の日記', '買い物']);
+    });
+
+    it('ピン留めが2つあれば、あとからピン留めしたほうが先', async () => {
+      const agent = request.agent(app.getHttpServer());
+      const shopping = await write(agent, '買い物');
+      const brainstorm = await write(agent, 'ブレスト');
+      await write(agent, '今日の日記');
+
+      await agent.post(`/memos/${brainstorm}/pin`).expect(201);
+      await agent.post(`/memos/${shopping}/pin`).expect(201);
+
+      expect(await titles(agent)).toEqual(['買い物', 'ブレスト', '今日の日記']);
+    });
+
+    it('他人のメモはピン留めも、外すこともできない', async () => {
+      const alice = request.agent(app.getHttpServer());
+      const bob = request.agent(app.getHttpServer());
+      const memo = await write(alice, 'アタシのメモ');
+
+      await bob.post(`/memos/${memo}/pin`).expect(404);
+      await bob.delete(`/memos/${memo}/pin`).expect(404);
+    });
+  });
 });

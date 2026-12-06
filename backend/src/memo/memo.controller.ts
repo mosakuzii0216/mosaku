@@ -58,6 +58,16 @@ export class MemoController {
     return this.memoService.restore(user.id, id);
   }
 
+  @Post(':id/pin')
+  pin(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.memoService.pin(user.id, id);
+  }
+
+  @Delete(':id/pin')
+  unpin(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.memoService.unpin(user.id, id);
+  }
+
   @Delete(':id/purge')
   @HttpCode(HttpStatus.NO_CONTENT)
   purge(@CurrentUser() user: { id: string }, @Param('id') id: string) {
