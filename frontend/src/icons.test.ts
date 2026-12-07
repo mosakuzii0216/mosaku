@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import html from "../index.html?raw";
+import terms from "../public/terms.html?raw";
+import privacy from "../public/privacy.html?raw";
 import manifestText from "../public/manifest.webmanifest?raw";
 
 // publicのPNGを、base64の文字で読む(無いファイルは入っていない)
@@ -20,10 +22,10 @@ const pngSize = (href: string) => {
   return `${view.getUint32(16)}x${view.getUint32(20)}`;
 };
 
-// index.htmlの<link>を、属性の表にして読む
+// ページの<link>を、属性の表にして読む
 // (DOMParserに渡すと、テストの中でGoogleのフォントを読みに行ってしまう)
-const links = (rel: string) =>
-  (html.match(/<link\b[^>]*>/g) ?? [])
+const links = (rel: string, page = html) =>
+  (page.match(/<link\b[^>]*>/g) ?? [])
     .map((tag) =>
       Object.fromEntries(
         [...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]),
@@ -36,11 +38,17 @@ const manifest = JSON.parse(manifestText) as {
 };
 
 describe("アイコン", () => {
-  it("タブのアイコンは、32pxと16pxのPNG(Viteの稲妻はもう読まない)", () => {
+  // 絵を変えたらファイル名も変える。同じ名前のままだと、ブラウザが前の絵を使い続けるから
+  it("タブのアイコンは、16px用に描き直した32pxと16pxのPNG", () => {
     expect(links("icon")).toEqual([
-      { href: "/favicon-32.png", sizes: "32x32" },
-      { href: "/favicon-16.png", sizes: "16x16" },
+      { href: "/favicon-32-2.png", sizes: "32x32" },
+      { href: "/favicon-16-2.png", sizes: "16x16" },
     ]);
+  });
+
+  it("規約とプライバシーのページも、同じタブのアイコンを読む", () => {
+    expect(links("icon", terms)).toEqual(links("icon"));
+    expect(links("icon", privacy)).toEqual(links("icon"));
   });
 
   it("ホーム画面に置くアイコンは、180pxのPNG", () => {
