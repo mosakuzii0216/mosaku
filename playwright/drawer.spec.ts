@@ -69,3 +69,28 @@ test("ゴミ箱を開いて中が長くても、一覧は隠れない", async ({
     page.getByRole("button", { name: "メモ 1", exact: true }),
   ).toBeInViewport();
 });
+
+test("「…」の横並びはEscで閉じる。もう一度Escを押すと、引き出しが閉じる", async ({
+  page,
+}) => {
+  await fillDrawer(page);
+  await page.goto("/");
+  await openList(page);
+  const drawer = page.getByRole("dialog", { name: "メモ一覧" });
+
+  await page.getByRole("button", { name: "メモ 1の操作" }).click();
+  await expect(
+    page.getByRole("button", { name: "削除", exact: true }),
+  ).toBeVisible();
+
+  // 1回目は横並びだけ閉じる。引き出しは開いたまま
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "削除", exact: true }),
+  ).toBeHidden();
+  await expect(drawer).toBeVisible();
+
+  // 2回目で引き出しが閉じる
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+});

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Drawer } from "../Drawer";
 import { MemoActions } from "./MemoActions";
 import type { Memo } from "./types";
 
@@ -117,5 +118,41 @@ describe("MemoActions", () => {
     expect(
       screen.queryByRole("button", { name: "ピン留め" }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("Esc", () => {
+    it("Escで閉じる。引き出しは閉じない", async () => {
+      const onClose = vi.fn();
+      render(
+        <Drawer isOpen label="メモ一覧" onClose={onClose}>
+          <MemoActions memo={makeMemo()} onRemove={() => {}} />
+        </Drawer>,
+      );
+      const more = screen.getByRole("button", { name: "買い物の操作" });
+
+      await userEvent.click(more);
+      await userEvent.keyboard("{Escape}");
+
+      expect(more).toHaveAttribute("aria-expanded", "false");
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("閉じたあとのEscは、引き出しに届く", async () => {
+      const onClose = vi.fn();
+      render(
+        <Drawer isOpen label="メモ一覧" onClose={onClose}>
+          <MemoActions memo={makeMemo()} onRemove={() => {}} />
+        </Drawer>,
+      );
+
+      // 開いてEscで閉じたあと、もう一度Esc
+      await userEvent.click(
+        screen.getByRole("button", { name: "買い物の操作" }),
+      );
+      await userEvent.keyboard("{Escape}");
+      await userEvent.keyboard("{Escape}");
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
   });
 });

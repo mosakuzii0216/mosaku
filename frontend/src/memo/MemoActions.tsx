@@ -21,11 +21,21 @@ export function MemoActions({ memo, onRemove, onTogglePin }: Props) {
     const onPointerDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setIsOpen(false);
     };
+    // Escで閉じる。引き出しまで閉じないように、ここで止める
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setIsOpen(false);
+      }
+    };
 
     document.addEventListener("pointerdown", onPointerDown);
+    // 引き出しより先に受け取る
+    document.addEventListener("keydown", onKeyDown, true);
     // 閉じたら見張りをやめる
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown, true);
     };
   }, [isOpen]);
 
