@@ -141,4 +141,47 @@ describe("MemoList", () => {
       expect(diary.querySelector(".pin-icon")).not.toBeInTheDocument();
     });
   });
+
+  describe("「…」の横並び", () => {
+    it("別の行の「…」を押すと、前の行の横並びは閉じる", async () => {
+      render(
+        <MemoList
+          memos={[makeMemo("1", "今日のメモ"), makeMemo("2", "買い物")]}
+          editingId={null}
+          onOpen={() => {}}
+          onRemove={() => {}}
+        />,
+      );
+      const today = screen.getByRole("button", { name: "今日のメモの操作" });
+      const shopping = screen.getByRole("button", { name: "買い物の操作" });
+
+      await userEvent.click(today);
+      await userEvent.click(shopping);
+
+      // 開いているのは、あとから押した買い物だけ
+      expect(today).toHaveAttribute("aria-expanded", "false");
+      expect(shopping).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getAllByRole("button", { name: "削除" })).toHaveLength(1);
+    });
+
+    it("一覧の外を押すと、横並びは閉じる", async () => {
+      render(
+        <MemoList
+          memos={[makeMemo("1", "今日のメモ")]}
+          editingId={null}
+          onOpen={() => {}}
+          onRemove={() => {}}
+        />,
+      );
+      const more = screen.getByRole("button", { name: "今日のメモの操作" });
+
+      await userEvent.click(more);
+      await userEvent.click(document.body);
+
+      expect(more).toHaveAttribute("aria-expanded", "false");
+      expect(
+        screen.queryByRole("button", { name: "削除" }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });

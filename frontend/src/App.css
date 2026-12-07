@@ -358,6 +358,11 @@
   display: block;
 }
 
+/* 「...」と横並びをまとめる入れ物。入れ物は場所を取らず、中身はこれまで通り行に並ぶ */
+.memo-more-wrap {
+  display: contents;
+}
+
 /* 「...」を押すと、行の右に横並びで出る。下に出すと、一番下の行で隠れるから */
 .memo-actions {
   position: absolute;
