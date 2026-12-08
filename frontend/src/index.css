@@ -408,7 +408,7 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 40% 8% at 80% 76% var(--glow), transparent 70%),
+    radial-gradient(ellipse 40% 8% at 80% 76%, var(--glow), transparent 70%),
     repeating-linear-gradient(transparent 0 7px, var(--wave) 7px 8px),
     linear-gradient(#172b47, #0f1d30 48%, var(--bg) 76%, #0a141f 76.2%, #04080d);
   /* 波の筋は、水平線から下の海にだけ描く */
