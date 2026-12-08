@@ -51,3 +51,18 @@ test("ほかのテーマでは、灯台を出さない", async ({ page }) => {
 
   await expect(page.locator(".cape")).toHaveCount(0);
 });
+
+test("AIの席を開いても、灯台は席に隠れない", async ({ page }) => {
+  await openWithTheme(page, "misaki");
+  await page.getByRole("button", { name: "AI", exact: true }).click();
+
+  const pane = (await page.locator(".ai-pane").boundingBox())!;
+  const lamp = (await page.locator(".lamp circle").boundingBox())!;
+  // 灯の光の輪が、まるごと席の左に収まる
+  expect(lamp.x + lamp.width).toBeLessThanOrEqual(pane.x);
+  // 水平線のほのかな光も、灯台と一緒に寄る
+  const glow = await page.evaluate(
+    () => getComputedStyle(document.body, "::before").backgroundImage,
+  );
+  expect(glow).toContain("at calc(100% - 480px) 76%");
+});
