@@ -423,6 +423,21 @@
   background-repeat: no-repeat;
 }
 
+/* 岬と灯台。水平線の、ほのかに明るいところに立つ */
+.cape {
+  position: fixed;
+  /* 灯(箱の左から280px)を、水平線の光と同じ、画面の左から80%に置く */
+  left: calc(80% - 280px);
+  /* 箱の下の端を、水平線(上から76%)に合わせる */
+  bottom: 24%;
+  width: 400px;
+  height: 160px;
+  z-index: -1;
+  /* 光の筋と、海に映る灯は、箱の外まで描く */
+  overflow: visible;
+  pointer-events: none;
+}
+
 #root {
   width: 100%;
   min-height: 100svh;

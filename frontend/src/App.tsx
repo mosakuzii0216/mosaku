@@ -23,6 +23,7 @@ import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
 import { NightSky } from "./sky/NightSky";
 import { ForestLight } from "./sky/ForestLight";
+import { Lighthouse } from "./sky/Lighthouse";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { useWriting } from "./useWriting";
@@ -186,6 +187,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
       {theme === "yoru" && <NightSky />}
       {/* 光の筋と粒は霧の森だけ */}
       {theme === "mori" && <ForestLight />}
+      {/* 灯台は岬の灯台だけ */}
+      {theme === "misaki" && <Lighthouse />}
 
       <Drawer
         isOpen={isListOpen}
