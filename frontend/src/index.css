@@ -393,6 +393,8 @@
   --accent-border: rgba(243, 214, 140, 0.4);
   --title-glow: 0 0 18px rgba(243, 214, 140, 0.16);
   --head-bg: transparent;
+  /* 灯台の灯を置く横の位置(左から)。水平線のほのかな光と灯台を、ここでそろえる */
+  --lamp-x: 80%;
   /* 上の帯の色。iPhoneはhtmlの地の色を使うので、空の上の端にそろえる */
   background: #172b47;
 }
@@ -408,7 +410,11 @@
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 40% 8% at 80% 76%, var(--glow), transparent 70%),
+    radial-gradient(
+      ellipse 40% 8% at var(--lamp-x) 76%,
+      var(--glow),
+      transparent 70%
+    ),
     repeating-linear-gradient(transparent 0 7px, var(--wave) 7px 8px),
     linear-gradient(#172b47, #0f1d30 48%, var(--bg) 76%, #0a141f 76.2%, #04080d);
   /* 波の筋は、水平線から下の海にだけ描く */
@@ -426,8 +432,8 @@
 /* 岬と灯台。水平線の、ほのかに明るいところに立つ */
 .cape {
   position: fixed;
-  /* 灯(箱の左から280px)を、水平線の光と同じ、画面の左から80%に置く */
-  left: calc(80% - 280px);
+  /* 灯(箱の左から280px)を、水平線の光と同じ位置に置く */
+  left: calc(var(--lamp-x) - 280px);
   /* 箱の下の端を、水平線(上から76%)に合わせる */
   bottom: 24%;
   width: 400px;
