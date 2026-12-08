@@ -490,6 +490,16 @@
     radial-gradient(ellipse at 50% 28%, #262b38, #141720 55%, #0c0d12);
 }
 
+.theme-switch [data-theme="misaki"] {
+  --glow: rgba(243, 214, 140, 0.3);
+
+  color: #f2f4f1;
+  background:
+    radial-gradient(circle at 80% 70%, #ffe9b0 0, transparent 2px),
+    radial-gradient(ellipse 40% 14% at 80% 72%, var(--glow), transparent 70%),
+    linear-gradient(#172b47, #0f1d30 50%, #0c1724 72%, #060b11 72.5%, #04080d);
+}
+
 .fold-toggle {
   font: inherit;
   font-size: inherit;

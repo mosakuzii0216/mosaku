@@ -397,6 +397,32 @@
   background: #172b47;
 }
 
+/* 空と海。上と藍は下へいくほど深くなり、水平線から下は暗い海。
+* 灯台のある右の水平線だけ、ほのかに明るい */
+:root[data-theme="misaki"] body::before {
+  --glow: rgba(243, 214, 140, 0.08);
+  --wave: rgba(190, 215, 235, 0.035);
+
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 40% 8% at 80% 76% var(--glow), transparent 70%),
+    repeating-linear-gradient(transparent 0 7px, var(--wave) 7px 8px),
+    linear-gradient(#172b47, #0f1d30 48%, var(--bg) 76%, #0a141f 76.2%, #04080d);
+  /* 波の筋は、水平線から下の海にだけ描く */
+  background-size:
+    100% 100%,
+    100% 24%,
+    100% 100%;
+  background-position:
+    0 0,
+    bottom,
+    0 0;
+  background-repeat: no-repeat;
+}
+
 #root {
   width: 100%;
   min-height: 100svh;
