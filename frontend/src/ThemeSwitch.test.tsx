@@ -4,11 +4,17 @@ import userEvent from "@testing-library/user-event";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 describe("ThemeSwitch", () => {
-  it("霧の森・暁の丘・昼の縁側・夜の書斎の4つで並べる", () => {
+  it("霧の森・暁の丘・昼の縁側・夜の書斎・岬の灯台の5つで並べる", () => {
     render(<ThemeSwitch theme="yoru" onChange={() => {}} />);
 
     const labels = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(labels).toEqual(["霧の森", "暁の丘", "昼の縁側", "夜の書斎"]);
+    expect(labels).toEqual([
+      "霧の森",
+      "暁の丘",
+      "昼の縁側",
+      "夜の書斎",
+      "岬の灯台",
+    ]);
   });
 
   it("選択中のテーマにis-activeが付く", () => {

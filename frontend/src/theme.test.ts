@@ -30,6 +30,11 @@ describe("readTheme", () => {
     localStorage.setItem("mosaku-theme", "asa");
     expect(readTheme()).toBe("asa");
   });
+
+  it("岬の灯台を選んでいたら、岬の灯台で開く", () => {
+    localStorage.setItem("mosaku-theme", "misaki");
+    expect(readTheme()).toBe("misaki");
+  });
 });
 
 describe("applyTheme", () => {
@@ -48,5 +53,8 @@ describe("applyTheme", () => {
 
     applyTheme("asa");
     expect(color()).toBe("#1b1a30");
+
+    applyTheme("misaki");
+    expect(color()).toBe("#172b47");
   });
 });

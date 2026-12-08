@@ -379,6 +379,24 @@
     );
 }
 
+/* 岬の灯台。暗い海を、岬の灯台の光がゆっくりなでていく */
+:root[data-theme="misaki"] {
+  color-scheme: dark;
+
+  --text: #b9c6d0;
+  --text-h: #f2f4f1;
+  --bg: #0c1724;
+  --border: rgba(185, 198, 208, 0.16);
+  --code-bg: #13202f;
+  --accent: #f3d68c;
+  --accent-bg: rgba(243, 214, 140, 0.1);
+  --accent-border: rgba(243, 214, 140, 0.4);
+  --title-glow: 0 0 18px rgba(243, 214, 140, 0.16);
+  --head-bg: transparent;
+  /* 上の帯の色。iPhoneはhtmlの地の色を使うので、空の上の端にそろえる */
+  background: #172b47;
+}
+
 #root {
   width: 100%;
   min-height: 100svh;
