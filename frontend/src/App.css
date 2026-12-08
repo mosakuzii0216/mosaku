@@ -426,6 +426,11 @@
   gap: var(--s2);
 }
 
+/* 窓が奇数のときは、最後の窓を横いっぱいにして、1つだけ取り残さない */
+.theme-switch button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .theme-switch button {
   display: flex;
   align-items: flex-end;

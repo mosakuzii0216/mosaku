@@ -11,3 +11,22 @@ test("窓の背が低くても、設定の一番下まで見られる", async ({
   await send.scrollIntoViewIfNeeded();
   await expect(send).toBeInViewport({ ratio: 1 });
 });
+
+test("テーマの窓は2つずつ並べて、1つ余ったら、最後の窓を横いっぱいに広げる", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "設定" }).click();
+
+  const row = (await page.locator(".theme-switch").boundingBox())!;
+  const widths = await page
+    .locator(".theme-switch button")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  const last = widths.pop()!;
+
+  // 最後の窓のほかは、2つずつ並ぶ幅
+  for (const width of widths) expect(width).toBeLessThan(row.width / 2);
+  // 最後の窓は、1つ余ったら横いっぱい。余らなければ、ほかと同じ幅
+  if (widths.length % 2 === 0) expect(last).toBeCloseTo(row.width, 0);
+  else expect(last).toBeCloseTo(widths[0], 0);
+});
