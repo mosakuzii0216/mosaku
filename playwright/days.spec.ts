@@ -1,13 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
-import { createMemo } from "./helpers";
+import { createMemo, pressNew } from "./helpers";
 
 // 日記を3つ書く。書いた順に、1つめがいちばん古い。書き終えたら3つめを開いている
 async function writeThree(page: Page) {
   await page.goto("/");
   await createMemo(page, "1つめ", "いちばん古い日記");
-  await page.getByRole("button", { name: "新規" }).click();
+  await pressNew(page);
   await createMemo(page, "2つめ", "まんなかの日記");
-  await page.getByRole("button", { name: "新規" }).click();
+  await pressNew(page);
   await createMemo(page, "3つめ", "いちばん新しい日記");
 }
 

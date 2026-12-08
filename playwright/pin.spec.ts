@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { createMemo, openList } from "./helpers";
+import { createMemo, openList, pressNew } from "./helpers";
 
 test("ピン留めしたメモは一覧の先頭に来て、外すと書き換えた順に戻る", async ({
   page,
 }) => {
   await page.goto("/");
   await createMemo(page, "買い物", "牛乳と卵");
-  await page.getByRole("button", { name: "新規" }).click();
+  await pressNew(page);
   await createMemo(page, "今日の日記", "散歩に行った");
   await openList(page);
   const titles = page.locator(".drawer .memo-title");
