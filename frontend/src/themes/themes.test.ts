@@ -21,6 +21,7 @@ const MOVED = [
     names: [".star", ".shooting-star", "twinkle", "@keyframes shoot"],
   },
   { id: "asa", names: [] },
+  { id: "hiru", names: [] },
 ];
 
 // cssのうち、wordsのどれかを書いている行

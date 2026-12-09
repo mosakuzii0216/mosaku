@@ -451,18 +451,6 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.theme-switch [data-theme="hiru"] {
-  --sun: rgba(255, 210, 140, 0.42);
-  --frame: rgba(120, 85, 45, 0.06);
-
-  color: #231e18;
-  background:
-    radial-gradient(ellipse at 10% 0%, var(--sun), transparent 62%),
-    repeating-linear-gradient(110deg, var(--frame) 0 2px, transparent 2px 36px),
-    repeating-linear-gradient(0deg, var(--frame) 0 2px, transparent 2px 26px),
-    linear-gradient(#fbf7ef, #f2ebde);
-}
-
 .fold-toggle {
   font: inherit;
   font-size: inherit;
