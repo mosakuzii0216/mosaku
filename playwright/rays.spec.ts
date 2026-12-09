@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openWithTheme } from "./helpers";
 
-test("霧の森では、光の筋が3本、本文の奥に画面いっぱいに差す", async ({
+test("霧の森では、光の筋が3本、アイコンと同じ「\\」の向きで、本文の奥に画面いっぱいに差す", async ({
   page,
 }) => {
   await openWithTheme(page, "mori");
@@ -10,14 +10,25 @@ test("霧の森では、光の筋が3本、本文の奥に画面いっぱいに�
   const { width, height } = page.viewportSize()!;
   const screen = { x: 0, y: 0, width, height };
   expect(await page.locator(".rays").boundingBox()).toEqual(screen);
-  for (const ray of await page.locator(".ray").all()) {
+  // 下の方の色は、ミント・クリーム・桃色
+  const colors = ["110, 236, 190", "255, 236, 165", "255, 150, 112"];
+  for (const [i, ray] of (await page.locator(".ray").all()).entries()) {
     expect(await ray.boundingBox()).toEqual(screen);
-    // 森の空気の光の筋と同じ向き(112度)・同じ色で差す
+    // 形は、左上から右下へ差す「\」(68度の帯)
+    await expect(ray).toHaveCSS("mask-image", /^linear-gradient\(68deg, /);
+    // 筋に沿って、上は白く、下は筋ごとの色
     await expect(ray).toHaveCSS(
       "background-image",
-      /^linear-gradient\(112deg, .*rgba\(255, 232, 205, 0\.1\)/,
+      new RegExp(
+        `^linear-gradient\\(158deg, rgba\\(255, 255, 255, 0\\.33\\), rgba\\(${colors[i]}, 0\\.29\\)`,
+      ),
     );
   }
+  // 森の空気(body::before)には、もう筋を描かない。筋はここの3本だけ
+  const air = await page.evaluate(
+    () => getComputedStyle(document.body, "::before").backgroundImage,
+  );
+  expect(air.match(/linear-gradient/g)).toHaveLength(1);
   // 本文より奥。飾りなので、読み上げにも出さない
   await expect(page.locator(".rays")).toHaveCSS("z-index", "-1");
   await expect(page.locator(".rays")).toHaveAttribute("aria-hidden", "true");
@@ -29,7 +40,7 @@ test("ほかのテーマでは、光の筋を出さない", async ({ page }) => 
   await expect(page.locator(".ray")).toHaveCount(0);
 });
 
-test("動きを減らす設定では、光の筋は明るくならず、今の霧の森のまま", async ({
+test("動きを減らす設定では、光の筋はふだんの薄さのまま、明るくならない", async ({
   page,
 }) => {
   await openWithTheme(page, "mori");
@@ -37,7 +48,7 @@ test("動きを減らす設定では、光の筋は明るくならず、今の�
   await expect(rays).toHaveCount(3);
 
   for (const ray of await rays.all()) {
-    await expect(ray).toHaveCSS("opacity", "0");
+    await expect(ray).toHaveCSS("opacity", "0.375");
     await expect(ray).toHaveCSS("animation-name", "none");
   }
 });

@@ -67,3 +67,30 @@ describe("ForestLightの光の粒", () => {
     expect(new Set(delays).size).toBeGreaterThan(30);
   });
 });
+
+describe("ForestLightの光の筋", () => {
+  // 光の筋の形(mask-image)と色(background)
+  const rays = () => [...document.querySelectorAll<HTMLElement>(".ray")];
+
+  it("アイコンと同じく、左上から右下へ差す「\\」の向き(68度の帯)で差す", () => {
+    render(<ForestLight />);
+
+    expect(rays()).toHaveLength(3);
+    for (const ray of rays()) {
+      expect(ray.style.maskImage).toMatch(/^linear-gradient\(68deg,/);
+    }
+  });
+
+  it("筋に沿って上は白く、下はミント・クリーム・桃色に分かれる", () => {
+    render(<ForestLight />);
+    const colors = rays().map((ray) => ray.style.background);
+
+    // 帯と直角の158度が、筋に沿う向き。そこを白から色へ変える
+    for (const color of colors) {
+      expect(color).toMatch(/^linear-gradient\(158deg, rgba\(255, 255, 255,/);
+    }
+    expect(colors[0]).toContain("110, 236, 190");
+    expect(colors[1]).toContain("255, 236, 165");
+    expect(colors[2]).toContain("255, 150, 112");
+  });
+});

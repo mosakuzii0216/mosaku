@@ -1,10 +1,19 @@
 import { makeStars } from "../../sky/stars";
 
-// 光の筋3本。fromからtoが筋の幅(%)、peakが一番明るい所。secondsとdelayが間合い(秒)
+// 光の筋は、アイコンと同じく左上から右下へ差す「\」の向き。68度の帯で切り抜く
+const ANGLE = 68;
+
+// アイコンのプリズムの3色。白く差し込んだ光が、下でこの3色に分かれる
+const MINT = "110, 236, 190";
+const CREAM = "255, 236, 165";
+const PEACH = "255, 150, 112";
+
+// 光の筋3本。fromからtoが筋の幅(%)、peakが一番明るい所。colorは下の方の色。
+// secondsとdelayが間合い(秒)
 const RAYS = [
-  { from: 18, peak: 22, to: 27, seconds: 11, delay: -3 },
-  { from: 31, peak: 33, to: 36, seconds: 15, delay: -8 },
-  { from: 42, peak: 47, to: 53, seconds: 19, delay: -1 },
+  { from: 20, peak: 24, to: 29, color: MINT, seconds: 11, delay: -3 },
+  { from: 33, peak: 35, to: 38, color: CREAM, seconds: 15, delay: -8 },
+  { from: 43, peak: 48, to: 54, color: PEACH, seconds: 19, delay: -1 },
 ];
 
 // 光の粒の置き場所は、夜の書斎の星と同じ作り方で決める
@@ -22,7 +31,10 @@ export function ForestLight() {
             key={i}
             className="ray"
             style={{
-              background: `linear-gradient(112deg, transparent ${ray.from}%, var(--ray) ${ray.peak}%, transparent ${ray.to}%)`,
+              // 筋の色。帯に沿って(帯と直角の向きに)、上は白く、下は筋ごとの色
+              background: `linear-gradient(${ANGLE + 90}deg, rgba(255, 255, 255, 0.33), rgba(${ray.color}, 0.29) 22%, rgba(${ray.color}, 0.26))`,
+              // 筋の形。帯のところだけ見せる
+              maskImage: `linear-gradient(${ANGLE}deg, transparent ${ray.from}%, #000 ${ray.peak}%, transparent ${ray.to}%)`,
               // 3本の間合いをずらす。そろうと、画面全体が明滅して見える
               animationDuration: `${ray.seconds}s`,
               animationDelay: `${ray.delay}s`,

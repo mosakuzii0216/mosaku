@@ -16,19 +16,14 @@
   background: #1b322c;
 }
 
-/* 森の空気。左上から薄い光の筋が差し、離れるほど森の暗さに沈む */
+/* 森の空気。左上ほど明るく、離れるほど森の暗さに沈む。光の筋はForestLightが差す */
 :root[data-theme="mori"] body::before {
-  --ray: rgba(255, 232, 205, 0.06);
-
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background:
     radial-gradient(ellipse at 25% 0%, transparent 10%, var(--bg) 70%),
-    linear-gradient(112deg, transparent 18%, var(--ray) 22%, transparent 27%),
-    linear-gradient(112deg, transparent 31%, var(--ray) 33%, transparent 36%),
-    linear-gradient(112deg, transparent 42%, var(--ray) 47%, transparent 53%),
     linear-gradient(#1f3c35, var(--bg) 65%);
 }
 
@@ -103,8 +98,6 @@
 
 /* 光の筋。左上から差す3本が、それぞれの間合いでゆっくり明るくなっては暗くなる */
 .rays {
-  --ray: rgba(255, 232, 205, 0.1);
-
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -113,11 +106,11 @@
   mask-image: radial-gradient(ellipse at 25% 0%, #000 12%, transparent 72%);
 }
 
-/* 普段は見えない。明るくなると、森の空気の光の筋が濃くなって見える */
+/* ふだんは薄く差していて、それぞれの間合いで明るくなる。動きを減らす設定では、この薄さで止まる */
 .ray {
   position: absolute;
   inset: 0;
-  opacity: 0;
+  opacity: 0.375;
 }
 
 /* 明るくなる間合いは、筋ごとにTSXで決める */
@@ -136,13 +129,22 @@
 /* 設定のテーマの窓。霧の森を小さくしたもの */
 .theme-switch [data-theme="mori"] {
   --mist: rgba(200, 222, 212, 0.16);
-  --ray: rgba(255, 232, 205, 0.07);
 
   color: #edf3ee;
   background:
     radial-gradient(ellipse 50% 30% at 20% 84%, var(--mist), transparent 70%),
     radial-gradient(ellipse 50% 26% at 76% 92%, var(--mist), transparent 70%),
     linear-gradient(transparent 50%, var(--mist)),
-    linear-gradient(112deg, transparent 22%, var(--ray) 34%, transparent 48%),
+    linear-gradient(
+      68deg,
+      transparent 24%,
+      rgba(255, 255, 255, 0.2) 31%,
+      rgba(110, 236, 190, 0.16) 37%,
+      transparent 41%,
+      rgba(255, 236, 165, 0.15) 46%,
+      transparent 50%,
+      rgba(255, 150, 112, 0.18) 56%,
+      transparent 63%
+    ),
     linear-gradient(#1f3c35, #0e1a17 70%);
 }
