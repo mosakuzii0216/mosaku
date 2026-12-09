@@ -25,7 +25,7 @@ export class InvitationError extends Error {
   }
 }
 
-// 取り消し → 使われた → 期限切れ → まだ、の」順に見る
+// 取り消し → 使われた → 期限切れ → まだ、の順に見る
 function statusOf(invitation: Invitation, now: Date): InvitationStatus {
   if (invitation.revokedAt) return 'revoked';
   if (invitation.usedAt) return 'used';

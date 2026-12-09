@@ -11,7 +11,6 @@ export function useMemos(editor: Editor | null) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
-  // また保存していない書き換えの数。保存を始めたら0に戻す
   const [changes, setChanges] = useState(0);
 
   const reload = useCallback(async () => {
@@ -49,7 +48,7 @@ export function useMemos(editor: Editor | null) {
     setChanges(0);
     setEditingId(null);
     setTitle("");
-    // 中身の差し替えはm、書き換えに数えない
+    // 中身の差し替えは、書き換えに数えない
     editor?.commands.setContent("<p></p>", { emitUpdate: false });
     setStatus("");
   };

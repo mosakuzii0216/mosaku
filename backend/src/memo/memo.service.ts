@@ -104,7 +104,7 @@ export class MemoService {
     if (!memo) {
       throw new NotFoundException();
     }
-    // ピン留めは書き換えでは無いので、最後に書いた日(updateAt)は元のままにする。
+    // ピン留めは書き換えでは無いので、最後に書いた日(updatedAt)は元のままにする。
     // 渡さないと、Prismaが今の時刻に変えてしまう
     return this.prisma.memo.update({
       where: { id },

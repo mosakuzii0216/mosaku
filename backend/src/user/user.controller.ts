@@ -31,7 +31,7 @@ export class UserController {
     return { hasPasskey, hasGoogle, isPremium };
   }
 
-  // 名札を消すだけ。ユーザとメモはサーバに残るので、パスキーがGoogleでまた入れる
+  // 名札を消すだけ。ユーザとメモはサーバに残るので、パスキーかGoogleでまた入れる
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   logout(@Res({ passthrough: true }) res: Response) {
