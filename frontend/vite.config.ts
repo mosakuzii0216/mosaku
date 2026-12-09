@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     environment: "happy-dom",
     setupFiles: ["./src/test-setup.ts"],
+    // vitestはCSSのimportを空にする。?rawで読むときだけ、中身を渡す(テーマのテストで使う)
+    css: { include: [/\.css\?raw$/] },
   },
 });

@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import "./themes/misaki/misaki.css";
 import App from "./App.tsx";
 import { ensureSession } from "./session";
 import { takeInviteFailure, takeLoginFailed } from "./auth/loginResult";
