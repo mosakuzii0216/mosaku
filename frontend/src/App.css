@@ -451,15 +451,6 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.theme-switch [data-theme="asa"] {
-  --glow: rgba(236, 124, 90, 0.45);
-
-  color: #f8f3f5;
-  background:
-    radial-gradient(ellipse 80% 22% at 40% 86%, var(--glow), transparent 72%),
-    linear-gradient(#1b1a30, #241f35 30%, #44293f 64%, #4f2e42 84%, #120f18 86%);
-}
-
 .theme-switch [data-theme="hiru"] {
   --sun: rgba(255, 210, 140, 0.42);
   --frame: rgba(120, 85, 45, 0.06);
