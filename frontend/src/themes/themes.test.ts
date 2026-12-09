@@ -12,6 +12,10 @@ const themeCss = import.meta.glob<string>("./*/*.css", {
 // フォルダにまとめたテーマと、そのテーマだけが使う名前。まとめるたびに足していく
 const MOVED = [
   { id: "misaki", names: [".cape", ".beam", ".lamp", "--lamp-x"] },
+  {
+    id: "mori",
+    names: [".mote", ".ray", "mori-mist", "@keyframes rise", "brightten"],
+  },
 ];
 
 // cssのうち、wordsのどれかを書いている行
