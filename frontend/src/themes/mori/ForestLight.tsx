@@ -1,4 +1,4 @@
-import { makeStars } from "./stars";
+import { makeStars } from "../../sky/stars";
 
 // 光の筋3本。fromからtoが筋の幅(%)、peakが一番明るい所。secondsとdelayが間合い(秒)
 const RAYS = [

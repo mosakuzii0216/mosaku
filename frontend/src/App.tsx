@@ -22,7 +22,7 @@ import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
 import { NightSky } from "./sky/NightSky";
-import { ForestLight } from "./sky/ForestLight";
+import { ForestLight } from "./themes/mori/ForestLight";
 import { Lighthouse } from "./themes/misaki/Lighthouse";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
