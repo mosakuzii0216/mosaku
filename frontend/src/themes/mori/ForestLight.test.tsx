@@ -66,6 +66,22 @@ describe("ForestLightの光の粒", () => {
     // みんな同じずれだと、一斉に現れて一斉に消える
     expect(new Set(delays).size).toBeGreaterThan(30);
   });
+
+  it("光の粒は、筋と同じミント・クリーム・桃色を順にまとう", () => {
+    render(<ForestLight />);
+    const colors = [...document.querySelectorAll<HTMLElement>(".mote")].map(
+      (el) => el.style.background,
+    );
+
+    expect(colors.slice(0, 6)).toEqual([
+      "#d4fae9",
+      "#fff4d2",
+      "#ffd9c6",
+      "#d4fae9",
+      "#fff4d2",
+      "#ffd9c6",
+    ]);
+  });
 });
 
 describe("ForestLightの光の筋", () => {

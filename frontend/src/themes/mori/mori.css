@@ -68,9 +68,7 @@
 .mote {
   position: absolute;
   border-radius: 50%;
-  background: #ffeedd;
-  box-shadow: 0 0 6px 1px rgba(255, 214, 170, 0.45);
-  /* 動きを減らす設定では、この明るさで止まって見える */
+  /* 色とにじみは、粒ごとにtsxで決める。動きを減らす設定では、この明るさで止まって見える */
   opacity: 0.6;
 }
 

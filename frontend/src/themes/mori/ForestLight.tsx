@@ -16,6 +16,13 @@ const RAYS = [
   { from: 43, peak: 48, to: 54, color: PEACH, seconds: 19, delay: -1 },
 ];
 
+// 光の粒も、筋と同じ3色を順にまとう。fillが粒の色、glowがまわりのにじみ
+const MOTE_COLORS = [
+  { fill: "#d4fae9", glow: "rgba(143, 240, 204, 0.55)" },
+  { fill: "#fff4d2", glow: "rgba(255, 230, 160, 0.5)" },
+  { fill: "#ffd9c6", glow: "rgba(255, 172, 134, 0.55)" },
+];
+
 // 光の粒の置き場所は、夜の書斎の星と同じ作り方で決める
 const MOTES = makeStars(40);
 
@@ -54,6 +61,9 @@ export function ForestLight() {
               // 星より少し大きい。光を受けて見える粒
               width: mote.size + 1,
               height: mote.size + 1,
+              // 筋の3色を、粒ごとに順にまとう
+              background: MOTE_COLORS[i % 3].fill,
+              boxShadow: `0 0 6px 1px ${MOTE_COLORS[i % 3].glow}`,
               // 大きい粒は近くにあるので、速く昇る
               animationDuration: `${30 - mote.size * 4}s`,
               // 粒ごとに、昇る途中から始める
