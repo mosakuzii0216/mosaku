@@ -23,7 +23,7 @@ import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
 import { NightSky } from "./sky/NightSky";
 import { ForestLight } from "./sky/ForestLight";
-import { Lighthouse } from "./sky/Lighthouse";
+import { Lighthouse } from "./themes/misaki/Lighthouse";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { useWriting } from "./useWriting";
