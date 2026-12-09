@@ -472,15 +472,6 @@
     linear-gradient(#fbf7ef, #f2ebde);
 }
 
-.theme-switch [data-theme="yoru"] {
-  color: #f6eedb;
-  background:
-    radial-gradient(circle at 70% 24%, #fffc 0, transparent 1.5px),
-    radial-gradient(circle at 86% 52%, #fff9 0, transparent 1px),
-    radial-gradient(circle at 94% 20%, #fff8 0, transparent 1px),
-    radial-gradient(ellipse at 50% 28%, #262b38, #141720 55%, #0c0d12);
-}
-
 .fold-toggle {
   font: inherit;
   font-size: inherit;

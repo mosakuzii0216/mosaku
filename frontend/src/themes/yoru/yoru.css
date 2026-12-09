@@ -1,0 +1,85 @@
+/* 夜の書斎。灯りを落とした部屋に、暖かい字と金の差し色 */
+:root[data-theme="yoru"] {
+  color-scheme: dark;
+
+  --text: #cfc7b6;
+  --text-h: #f6eedb;
+  --bg: #141720;
+  --border: rgba(207, 199, 182, 0.14);
+  --code-bg: #1d212c;
+  --accent: #e6c879;
+  --accent-bg: rgba(230, 200, 121, 0.1);
+  --accent-border: rgba(230, 200, 121, 0.4);
+  --title-glow: 0 0 18px rgba(246, 230, 190, 0.18);
+  --head-bg: transparent;
+}
+
+/* 部屋の空気。真ん中の少し上がほのかに明るく、端ほど暗い。
+* 画面に貼り付けた一枚を、文字より奥に敷く */
+:root[data-theme="yoru"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 50% 28%,
+    #262b38 0%,
+    #141720 55%,
+    #0c0d12 100%
+  );
+}
+
+/* 星。index.cssの.sky(星や光の粒を置く空)の中に置く */
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--text-h);
+  box-shadow: 0 0 6px 1px rgba(246, 238, 219, 0.3);
+}
+
+/* またたき。明るさがゆっくり行き来する。動きを減らす設定の人には止める */
+@media (prefers-reduced-motion: no-preference) {
+  .star {
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.2;
+  }
+}
+
+/* 流れ星。細い光の線が、本文から離れる向きへすっと流れて消える */
+.shooting-star {
+  position: absolute;
+  width: 120px;
+  height: 1px;
+  /* 右の端が頭。後ろへいくほど薄くなって、尾を引く */
+  background: linear-gradient(to right, transparent, var(--text-h));
+  /* 流れ終わったら、見えない姿のままにする。消えるまでの間に光らないように */
+  animation: shoot 1s ease-out forwards;
+}
+
+@keyframes shoot {
+  from {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(160px);
+  }
+}
+
+/* 設定のテーマの窓。夜の書斎を小さくしたもの */
+.theme-switch [data-theme="yoru"] {
+  color: #f6eedb;
+  background:
+    radial-gradient(circle at 70% 24%, #fffc 0, transparent 1.5px),
+    radial-gradient(circle at 86% 52%, #fff9 0, transparent 1px),
+    radial-gradient(circle at 94% 20%, #fff8 0, transparent 1px),
+    radial-gradient(ellipse at 50% 28%, #262b38, #141720 55%, #0c0d12);
+}
