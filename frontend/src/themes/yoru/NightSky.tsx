@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { makeShootingStar, makeStars, type ShootingStar } from "./stars";
+import {
+  makeShootingStar,
+  makeStars,
+  type ShootingStar,
+} from "../../sky/stars";
 
 // 画面を開き直しても変わらないように、一度だけ作る
 const STARS = makeStars(40);

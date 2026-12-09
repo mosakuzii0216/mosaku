@@ -21,7 +21,7 @@ import { WrittenMap } from "./memo/WrittenMap";
 import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
-import { NightSky } from "./sky/NightSky";
+import { NightSky } from "./themes/yoru/NightSky";
 import { ForestLight } from "./themes/mori/ForestLight";
 import { Lighthouse } from "./themes/misaki/Lighthouse";
 import { AiPane } from "./ai/AiPane";
