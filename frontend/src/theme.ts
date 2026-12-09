@@ -1,24 +1,12 @@
-// 玄関の霧の森を先頭に、暁の丘・昼の縁側・夜の書斎と一日の順に並べる。
-// 一日の外にあるテーマ(岬の灯台など)は、そのあとに足していく
-export const THEMES = ["mori", "asa", "hiru", "yoru", "misaki"] as const;
-export type Theme = (typeof THEMES)[number];
+import { THEME_LIST } from "./themes";
 
-export const THEME_LABELS: Record<Theme, string> = {
-  mori: "霧の森",
-  hiru: "昼の縁側",
-  yoru: "夜の書斎",
-  asa: "暁の丘",
-  misaki: "岬の灯台",
-};
+// テーマの名前(id)。並びと中身は、themes/index.tsの一覧で決める
+export type Theme = (typeof THEME_LIST)[number]["id"];
+export const THEMES = THEME_LIST.map((theme) => theme.id);
 
-// ブラウザの上の帯の色。index.cssでhtmlに塗る地の色と、index.htmlの先読みにそろえる
-const THEME_COLORS: Record<Theme, string> = {
-  yoru: "#141720",
-  mori: "#1b322c",
-  hiru: "#faf6ee",
-  asa: "#1b1a30",
-  misaki: "#172b47",
-};
+// 名前から、そのテーマ(表示名・上の帯の色・動き)を引く
+export const themeOf = (id: Theme) =>
+  THEME_LIST.find((theme) => theme.id === id)!;
 
 const STORAGE_KEY = "mosaku-theme";
 // 初めて開いた人は霧の森から。index.htmlの先読みも同じ値にそろえる
@@ -36,5 +24,5 @@ export function applyTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", THEME_COLORS[theme]);
+    ?.setAttribute("content", themeOf(theme).color);
 }

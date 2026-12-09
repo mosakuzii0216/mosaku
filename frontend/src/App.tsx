@@ -7,6 +7,7 @@ import { TrashSection } from "./memo/TrashSection";
 import { MemoForm } from "./memo/MemoForm";
 import { AppHeader } from "./AppHeader";
 import { useTheme } from "./useTheme";
+import { themeOf } from "./theme";
 import { useSearch } from "./memo/useSearch";
 import { useTrash } from "./memo/useTrash";
 import { useMemos } from "./memo/useMemos";
@@ -21,9 +22,6 @@ import { WrittenMap } from "./memo/WrittenMap";
 import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
-import { NightSky } from "./themes/yoru/NightSky";
-import { ForestLight } from "./themes/mori/ForestLight";
-import { Lighthouse } from "./themes/misaki/Lighthouse";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { useWriting } from "./useWriting";
@@ -48,6 +46,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
         : "",
   );
   const [theme, setTheme] = useTheme();
+  // 本文の奥で動くもの(星・光の粒・灯台など)。動きの無いテーマはnull
+  const { Motion } = themeOf(theme);
   const { query, setQuery, results, isSearching } = useSearch();
   const [isListOpen, setIsListOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
@@ -183,12 +183,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
         )}
       </div>
 
-      {/* 星は夜の書斎だけ */}
-      {theme === "yoru" && <NightSky />}
-      {/* 光の筋と粒は霧の森だけ */}
-      {theme === "mori" && <ForestLight />}
-      {/* 灯台は岬の灯台だけ */}
-      {theme === "misaki" && <Lighthouse />}
+      {/* テーマごとに、本文の奥で動くもの */}
+      {Motion && <Motion />}
 
       <Drawer
         isOpen={isListOpen}

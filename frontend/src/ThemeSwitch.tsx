@@ -1,4 +1,5 @@
-import { THEMES, THEME_LABELS, type Theme } from "./theme";
+import type { Theme } from "./theme";
+import { THEME_LIST } from "./themes";
 
 type Props = {
   theme: Theme;
@@ -8,14 +9,14 @@ type Props = {
 export function ThemeSwitch({ theme, onChange }: Props) {
   return (
     <div className="theme-switch">
-      {THEMES.map((t) => (
+      {THEME_LIST.map(({ id, label }) => (
         <button
-          key={t}
-          className={t === theme ? "is-active" : ""}
-          data-theme={t}
-          onClick={() => onChange(t)}
+          key={id}
+          className={id === theme ? "is-active" : ""}
+          data-theme={id}
+          onClick={() => onChange(id)}
         >
-          {THEME_LABELS[t]}
+          {label}
         </button>
       ))}
     </div>
