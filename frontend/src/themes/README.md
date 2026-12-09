@@ -20,16 +20,12 @@ App.tsx・main.tsx・theme.ts・index.css・App.css は触らない。
 
 ## 足し忘れたら
 
-| 忘れたこと                                                                                                           | 教えてくれるもの |
-| -------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| CSSの色・本文の奥の絵・テーマの窓                                                                                    | themes.test.ts   |
-| フォルダを作ったのに、THEME_LISTに無い                                                                               | themes.test.ts   |
-| 上の帯の色が、CSSの地の色とずれている                                                                                | index.test.ts    |
-| `as const`                                                                                                           | build            |
-| index.html の先読み                                                                                                  | preload.test.ts  |
-| index.css や App.css にテーマの見た目                                                                                | themes.test.ts   |
-| App.tsx や main.tsx にテーマの名前                                                                                   | wiring.test.ts   |
-| （表の空白はそろえなくていいよ。保存したときに Prettier がそろえてくれる。そろわなくても、表としてはちゃんと読める） |
-
-- この手順書は、自分がテーマを足すときのメモで、アタシが作ったテーマの PR をレビューするときのチェック表にもなる。
-- 「足し忘れたら」の表は、どの足し忘れをどのテストが教えてくれるかの一覧。PR を見るときに、どのテストが緑なら安心していいかがわかるよ。
+| 忘れたこと                             | 教えてくれるもの |
+| -------------------------------------- | ---------------- |
+| CSSの色・本文の奥の絵・テーマの窓      | themes.test.ts   |
+| フォルダを作ったのに、THEME_LISTに無い | themes.test.ts   |
+| 上の帯の色が、CSSの地の色とずれている  | index.test.ts    |
+| `as const`                             | build            |
+| index.html の先読み                    | preload.test.ts  |
+| index.css や App.css にテーマの見た目  | themes.test.ts   |
+| App.tsx や main.tsx にテーマの名前     | wiring.test.ts   |
