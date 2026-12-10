@@ -7,6 +7,6 @@ export const asa = {
   label: "暁の丘",
   // ブラウザの上の帯の色。asa.cssでhtmlに塗る地の色にそろえる
   color: "#1b1a30",
-  // 本文の奥で動くもの。空に、明けがたの星が残っている
+  // 本文の奥で動くもの。開いてから10分かけて夜が明け、星が1つずつ消える
   Motion: DawnSky,
 } as const;
