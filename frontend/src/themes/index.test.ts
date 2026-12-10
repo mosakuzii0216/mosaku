@@ -43,11 +43,12 @@ describe("テーマの一覧", () => {
     >();
   });
 
-  it("本文の奥で動くものがあるのは、霧の森・昼の縁側・夜の書斎・岬の灯台", () => {
+  it("本文の奥で動くものは、どのテーマにもある", () => {
     const moving = THEME_LIST.filter((theme) => theme.Motion !== null);
 
     expect(moving.map((theme) => theme.id)).toEqual([
       "mori",
+      "asa",
       "hiru",
       "yoru",
       "misaki",

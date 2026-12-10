@@ -36,6 +36,27 @@
     );
 }
 
+/* 明けがたの星。index.cssの.sky(星や光の粒を置く空)の中に置く */
+.dawn-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #f8f3f5;
+  box-shadow: 0 0 5px 1px rgba(248, 243, 245, 0.35);
+}
+
+/* またたき。明るさがゆっくり行き来する。動きを減らす設定の人には止める */
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-star {
+    animation: asa-twinkle 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes asa-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
 /* 設定のテーマの窓。暁の丘を小さくしたもの */
 .theme-switch [data-theme="asa"] {
   --glow: rgba(236, 124, 90, 0.45);
