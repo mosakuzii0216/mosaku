@@ -82,3 +82,37 @@ describe("drawLeaves", () => {
     expect(blur(far.picture)).toBe(5);
   });
 });
+
+describe("葉の影の揺れ方", () => {
+  it("手前の枝3本は、しなりやすさも、風を受ける遅れも違う。そろうと、1枚の板が揺れて見える", () => {
+    render(<LeafShadow />);
+    const boughs = [
+      ...document.querySelectorAll<HTMLElement>(".leaves-near .bough"),
+    ];
+    const bends = boughs.map((bough) => bough.style.getPropertyValue("--bend"));
+    const delays = boughs.map((bough) => bough.style.animationDelay);
+
+    expect(new Set(bends).size).toBe(3);
+    expect(new Set(delays).size).toBe(3);
+  });
+
+  it("奥の枝は、手前の枝より小さく、少し遅れて揺れる", () => {
+    const { near, far } = drawLeaves();
+
+    for (const bough of near) {
+      expect(far.bend).toBeLessThan(bough.bend);
+      expect(far.delay).toBeGreaterThan(bough.delay);
+    }
+  });
+
+  it("葉のかたまりは、小さく(2.5〜5度)、速く(片道1.1〜2.2秒)そよぐ", () => {
+    const twigs = drawLeaves().near.flatMap((bough) => bough.twigs);
+
+    for (const twig of twigs) {
+      expect(twig.swing).toBeGreaterThanOrEqual(2.5);
+      expect(twig.swing).toBeLessThanOrEqual(5);
+      expect(twig.seconds).toBeGreaterThanOrEqual(1.1);
+      expect(twig.seconds).toBeLessThanOrEqual(2.2);
+    }
+  });
+});

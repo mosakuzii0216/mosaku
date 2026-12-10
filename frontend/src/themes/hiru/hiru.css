@@ -88,6 +88,91 @@
   background-size: 100% 100%;
 }
 
+/* 風で揺れる。動きを減らす設定の人には、この形で止める */
+@media (prefers-reduced-motion: no-preference) {
+  /* 21秒に、強い風と弱い風が1回ずつ吹く。しなりやすさと遅れは、枝ごとにtsxで決める */
+  .bough {
+    animation: hiru-gust 21s ease-in-out infinite;
+  }
+
+  /* 葉先は、風が無くてもいつも細かくそよぐ。間合いは、かたまりごとにtsxで決める */
+  .twig {
+    animation:
+      hiru-sway 1.6s ease-in-out infinite alternate,
+      hiru-shimmer 2.7s ease-in-out infinite alternate;
+  }
+}
+
+/* 風。押されるときは速く傾いて、戻るときは揺り返す。
+ * 傾き(度)に、枝ごとのしなりやすさ(--bend)を掛ける */
+@keyframes hiru-gust {
+  8% {
+    transform: rotate(calc(0.3deg * var(--bend)));
+  }
+  16% {
+    transform: rotate(calc(-0.2deg * var(--bend)));
+  }
+  24% {
+    transform: rotate(calc(0.25deg * var(--bend)));
+  }
+  28% {
+    transform: rotate(calc(2.6deg * var(--bend)));
+  }
+  33% {
+    transform: rotate(calc(1.3deg * var(--bend)));
+  }
+  37% {
+    transform: rotate(calc(2.1deg * var(--bend)));
+  }
+  44% {
+    transform: rotate(calc(-0.5deg * var(--bend)));
+  }
+  50% {
+    transform: rotate(calc(0.4deg * var(--bend)));
+  }
+  56% {
+    transform: rotate(calc(-0.15deg * var(--bend)));
+  }
+  63% {
+    transform: rotate(calc(0.2deg * var(--bend)));
+  }
+  66% {
+    transform: rotate(calc(1.5deg * var(--bend)));
+  }
+  71% {
+    transform: rotate(calc(0.4deg * var(--bend)));
+  }
+  74% {
+    transform: rotate(calc(1.1deg * var(--bend)));
+  }
+  80% {
+    transform: rotate(calc(-0.35deg * var(--bend)));
+  }
+  87% {
+    transform: rotate(calc(0.25deg * var(--bend)));
+  }
+  94% {
+    transform: rotate(calc(-0.1deg * var(--bend)));
+  }
+}
+
+/* 葉のかたまりが、小枝の付け根を中心に左右へそよぐ */
+@keyframes hiru-sway {
+  from {
+    transform: rotate(calc(var(--swing) * -1));
+  }
+  to {
+    transform: rotate(var(--swing));
+  }
+}
+
+/* そよぐと、葉の影が少し薄くなったり濃くなったりする */
+@keyframes hiru-shimmer {
+  from {
+    opacity: 0.7;
+  }
+}
+
 /* 設定のテーマの窓。昼の縁側を小さくしたもの */
 .theme-switch [data-theme="hiru"] {
   --sun: rgba(255, 210, 140, 0.42);
