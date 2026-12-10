@@ -173,6 +173,49 @@
   }
 }
 
+/* 落ちる葉。index.cssの.sky(余白の空)の中を、銀杏や紅葉が1枚、揺れながら落ちる。
+ * 動きを減らす設定の人には、そもそも落とさない(tsxで止める) */
+.fall {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  /* 落ちきったら、見えない姿のままにする。消えるまでの間に見えないように。
+   * 何秒かけて落ちるかは、1枚ごとにtsxで決める */
+  animation: hiru-fall 10s linear forwards;
+}
+
+/* 落ちながら、左右へ揺れて、向きを変える */
+.fall svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: hiru-flutter 2.4s ease-in-out infinite alternate;
+}
+
+/* 空の高さの7割を落ちる。落ち始めに現れて、落ちきる前に消える */
+@keyframes hiru-fall {
+  from {
+    opacity: 0;
+  }
+  10%,
+  82% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--height) * 0.7));
+  }
+}
+
+@keyframes hiru-flutter {
+  from {
+    transform: translateX(-14px) rotate(-32deg);
+  }
+  to {
+    transform: translateX(14px) rotate(26deg);
+  }
+}
+
 /* 設定のテーマの窓。昼の縁側を小さくしたもの */
 .theme-switch [data-theme="hiru"] {
   --sun: rgba(255, 210, 140, 0.42);
