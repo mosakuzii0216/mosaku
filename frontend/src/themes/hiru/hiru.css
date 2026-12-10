@@ -44,6 +44,50 @@
   filter: blur(2px);
 }
 
+/* 障子に映る葉の影。縁側の外の紅葉の枝が、陽だまりに映る。障子の桟の影と同じく斜めに伸びる */
+.leaves {
+  position: fixed;
+  inset: -12% 24% 26% -16%;
+  z-index: -1;
+  pointer-events: none;
+  transform: skewX(-20deg);
+  /* 陽だまりのところだけ見せて、外へ行くほど消す */
+  mask-image: radial-gradient(ellipse at 34% 14%, #000 24%, transparent 70%);
+}
+
+/* 手前の枝と、奥でぼやけた枝。影は重なっても濃くならないので、枝ごとではなくまとめて薄くする */
+.leaves-near,
+.leaves-far {
+  position: absolute;
+  inset: 0;
+}
+
+.leaves-near {
+  opacity: 0.16;
+}
+
+.leaves-far {
+  opacity: 0.08;
+}
+
+/* 枝1本。480×340の絵を、1.5倍で置く */
+.bough {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 720px;
+  height: 510px;
+  background-size: 100% 100%;
+}
+
+/* 葉のかたまり1つ。100×100の絵を、1.5倍で置く */
+.twig {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  background-size: 100% 100%;
+}
+
 /* 設定のテーマの窓。昼の縁側を小さくしたもの */
 .theme-switch [data-theme="hiru"] {
   --sun: rgba(255, 210, 140, 0.42);
