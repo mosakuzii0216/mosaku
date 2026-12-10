@@ -8,8 +8,9 @@ export type Star = {
 };
 
 // 番号から決まる、バラバラに見える数(0以上1未満)
-// Math.random()と違って、同じ番号ならいつも同じ数になる
-function scatter(n: number): number {
+// Math.random()と違って、同じ番号ならいつも同じ数になる。
+// 星のほかに、暁の丘の街の灯をちりばめるのにも使う
+export function scatter(n: number): number {
   const x = Math.sin(n) * 10000;
   return x - Math.floor(x); // 小数点より下だけを残す
 }

@@ -110,6 +110,86 @@
   }
 }
 
+/* 地平の下の、まだ眠っている街。地平(上から89%)より下の暗い帯に、灯をともす */
+.town {
+  /* 本文(640px)の左右に残る、余白の幅。灯は余白にだけともす */
+  --gutter: calc((100vw - 640px) / 2);
+
+  position: fixed;
+  inset: 89% 0 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* 余白のない狭い画面では、画面の下の帯いっぱいにともす */
+@media (max-width: 999px) {
+  .town {
+    --gutter: 50%;
+  }
+}
+
+/* AIの席が日記の右に並ぶ広い画面では、灯も席(360px)を除いた余白に収める。
+* 1100pxと360pxは、App.cssの.ai-paneに揃える */
+@media (min-width: 1100px) {
+  #root:has(.ai-pane) .town {
+    --gutter: calc((100vw - 640px - 360px) / 2);
+
+    right: 360px;
+  }
+}
+
+/* 窓の灯と街灯。小さな橙の点が、まわりににじむ */
+.window-light,
+.street-light {
+  position: absolute;
+  height: 2px;
+  background: #ffd49c;
+  box-shadow: 0 0 4px 1px rgba(255, 190, 115, 0.55);
+}
+
+/* 窓の灯は、ついたり消えたりする。止まっているときは、消えたまま */
+.window-light {
+  opacity: 0;
+}
+
+/* 街灯は、ずっとついている */
+.street-light {
+  opacity: 0.6;
+}
+
+/* 窓の灯は一回りのうち、6割ほどついている。街灯は、明るさが少し揺れる。
+* 一回りの秒数とずれは、灯ごとにTownLights.tsxで決める。
+* 動きを減らす設定の人には、街灯だけがついている街で止める */
+@media (prefers-reduced-motion: no-preference) {
+  .window-light {
+    animation: asa-window 30s ease-in-out infinite;
+  }
+
+  .street-light {
+    animation: asa-street 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes asa-window {
+  from,
+  to {
+    opacity: 0;
+  }
+  5%,
+  62% {
+    opacity: 0.9;
+  }
+  67% {
+    opacity: 0;
+  }
+}
+
+@keyframes asa-street {
+  to {
+    opacity: 0.35;
+  }
+}
+
 /* 設定のテーマの窓。暁の丘を小さくしたもの */
 .theme-switch [data-theme="asa"] {
   --glow: rgba(236, 124, 90, 0.45);
