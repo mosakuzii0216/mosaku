@@ -99,10 +99,11 @@ test.describe("動きを減らさない設定", () => {
         const [fade] = el.getAnimations();
         const { delay, endTime } = fade.effect!.getComputedTiming();
         fade.finish();
+        // 型の上では空かもしれないので、数にしてから比べる
         return {
           size: el.getBoundingClientRect().width,
-          start: delay,
-          end: endTime,
+          start: Number(delay),
+          end: Number(endTime),
           after: getComputedStyle(el).opacity,
         };
       }),
