@@ -49,7 +49,7 @@
 
 /* 前と次の日記へ送る矢印。指で押しやすいよう、広めに取る */
 .day-step {
-  padding: var(--s2) var(--s3);
+  padding: 6px var(--s3) 10px;
   /* 広くとった分で、行が高くならないようにする */
   margin-block: calc(var(--s2) * -1);
   font: inherit;
