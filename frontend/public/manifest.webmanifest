@@ -1,6 +1,6 @@
 {
-  "name": "\u200b",
-  "short_name": "\u200b",
+  "name": "mosaku",
+  "short_name": "mosaku",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
