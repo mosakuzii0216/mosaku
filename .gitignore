@@ -32,3 +32,6 @@ dist-ssr
 # Playwrightの実行結果(失敗時の記録など)
 test-results/
 playwright-report/
+
+# テーマの試し撮り(GIF)
+frontend/preview/
