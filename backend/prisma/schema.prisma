@@ -29,17 +29,18 @@ model Memo {
 }
 
 model User {
-  id                 String       @id @default(cuid())
-  createdAt          DateTime     @default(now()) @map("created_at")
+  id                 String           @id @default(cuid())
+  createdAt          DateTime         @default(now()) @map("created_at")
   // 開発者の印。本番では、自分のユーザにだけSQLで付ける
-  isDeveloper        Boolean      @default(false) @map("is_developer")
+  isDeveloper        Boolean          @default(false) @map("is_developer")
   memos              Memo[]
   passkeys           Passkey[]
   accounts           Account[]
   aiUsages           AiUsage[]
   feedbacks          Feedback[]
-  createdInvitations Invitation[] @relation("CreatedInvitations")
-  usedInvitation     Invitation?  @relation("UsedInvitation")
+  createdInvitations Invitation[]     @relation("CreatedInvitations")
+  usedInvitation     Invitation?      @relation("UsedInvitation")
+  letterDeliveries   LetterDelivery[]
 
   @@map("users")
 }
@@ -124,4 +125,22 @@ model Invitation {
 
   @@index([createdById])
   @@map("invitations")
+}
+
+// 届いた手紙の記録。誰に、いつ、どの手紙が届いたか
+model LetterDelivery {
+  id        String   @id @default(cuid())
+  // 手紙の箱(letter-box.ts)の手紙のid。箱から手紙を消しても、届いた記録は残す
+  letterId  String   @map("letter_id")
+  // 届いた日。日本の日付で "2026-12-16" の形
+  day       String   @db.VarChar(10)
+  createdAt DateTime @default(now()) @map("created_at")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // 同じ人に、同じ手紙は二度届けない
+  @@unique([userId, letterId])
+  // 1人に届くのは、1日1通まで
+  @@unique([userId, day])
+  @@map("letter_deliveries")
 }
