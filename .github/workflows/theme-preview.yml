@@ -1,0 +1,91 @@
+name: Theme preview
+
+# テーマのフォルダが変わったPRで、変わったテーマをPCとスマホのGIFに撮る
+on:
+  pull_request:
+    paths:
+      - "frontend/src/themes/**"
+
+# GIFをpreviews枝に置くので、書き込みが要る。PRは読むだけ
+permissions:
+  contents: write
+  pull-request: read
+
+# previews枝に同時に書くとぶつかる。1つずつ流す
+concurrency:
+  group: theme-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: Ubuntu-latest
+    # パイプの途中で失敗したら、そこで止める
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.number }}
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      # テスト用のChrome本体とLinuxで動かすのに要る部品を入れる
+      - run: npx playwright install --with-deps chromium
+
+      # PRで変わったテーマを1つずつ撮る。フォルダごと消えたテーマは飛ばす
+      - name: 撮る
+        run: |
+          ids=${gh pr diff "$PR" --name-only | sed -n 's#^frontend/src/themes/\([^/]*\)/.*#\1#p' | sort -u)
+          for id in $ids; do
+            [ -f "frontend/src/themes/$id/index.ts" ] || continue
+            npm run -w frontend theme-preview -- "$id"
+          done
+
+      # GIFはpreviews枝に置く。mainの履歴を重くしない
+      - name: 置く
+        run: |
+          shopt -s nullglob
+          gifs=(frontend/preview/*.gif)
+          [ ${#gifs[@]} -gt 0 ] || exit 0
+
+          # 開いているPRの番号。閉じたPRのGIFを消すのに使う
+          open=${gh pr list --state open --json number --jq '.[].number')
+
+          # 前においた物をとってくる。枝がまだなければ、空から始める
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git"
+          git clone -q --depth 1 --branch previews "$url" previews 2>/dev/null || git init -q previews
+          cd previews
+          for dir in pr-*; do
+            grep -qx "${dir#pr-}" <<< "$open" || rm -rf "$dir"
+          done
+          rm -rf "pr-$PR"
+          mkdir "pr-$PR"
+          cp ../frontend/preview/*.gif "pr-$PR/"
+          # この枝は、vercelにビルドさせない
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+
+          # 毎回、履歴の無い1コミットにする。GIFの古い版が積もらない
+          git checkout -q --orphan next
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "テーマのプレビュー(PR $PR)"
+          git push -q --force "$url" next:previews
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      # 撮れたものを、この実行画面に貼る
+      - name: 貼る
+        run: |
+          shopt -s nullglob
+          for gif in frontend/preview/*.gif; do
+            name=$(basename "$gif")
+            echo "### $name" >> "$GITHUB_STEP_SUMMARY"
+            echo "![$name](https://raw.githubusercontent.com/${GH_REPO}/${SHA}/pr-${PR}/${name})" >> "$GITHUB_STEP_SUMMARY"
+          done
