@@ -6,10 +6,10 @@ on:
     paths:
       - "frontend/src/themes/**"
 
-# GIFをpreviews枝に置くので、書き込みが要る。PRは読むだけ
+# GIFをpreviews枝に置くのと、PRにコメントするのに、書き込みが要る
 permissions:
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 # previews枝に同時に書くとぶつかる。1つずつ流す
 concurrency:
@@ -84,8 +84,25 @@ jobs:
       - name: 貼る
         run: |
           shopt -s nullglob
-          for gif in frontend/preview/*.gif; do
-            name=$(basename "$gif")
-            echo "### $name" >> "$GITHUB_STEP_SUMMARY"
-            echo "![$name](https://raw.githubusercontent.com/${GH_REPO}/${SHA}/pr-${PR}/${name})" >> "$GITHUB_STEP_SUMMARY"
-          done
+          gifs=(frontend/preview/*.gif)
+          [ ${#gifs[@]} -gt 0 ] || exit 0
+
+          # 1行目の目印は、次の実行で前のコメントを探すのに使う
+          {
+            echo "<!-- theme-preview-comment -->"
+            for gif in "${gifs[@]}"; do
+              name=$(basename "$gif")
+              echo "### $name"
+              echo "![$name](https://raw.githubusercontent.com/${GH_REPO}/previews/pr-${PR}/${name}?v=${SHA})"
+            done
+          } > comment.md
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+
+          # 前のコメントがあれば書き換える。無ければ作る
+          ids=$(gh api --paginate "repos/${GH_REPO}/issues/${PR}/comments" --jq '.[] | select(.body | contains("theme-preview-comment")) | .id')
+          read -r id <<< "$ids"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${GH_REPO}/issues/comments/${id}" -F body=@comment.md > /dev/null
+          else
+            gh api --method POST "repos/${GH_REPO}/issues/${PR}/comments" -F body=@comment.md > /dev/null
+          fi
