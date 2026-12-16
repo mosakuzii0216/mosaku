@@ -9,7 +9,7 @@ on:
 # GIFをpreviews枝に置くので、書き込みが要る。PRは読むだけ
 permissions:
   contents: write
-  pull-request: read
+  pull-requests: read
 
 # previews枝に同時に書くとぶつかる。1つずつ流す
 concurrency:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   preview:
-    runs-on: Ubuntu-latest
+    runs-on: ubuntu-latest
     # パイプの途中で失敗したら、そこで止める
     defaults:
       run:
@@ -44,7 +44,7 @@ jobs:
       # PRで変わったテーマを1つずつ撮る。フォルダごと消えたテーマは飛ばす
       - name: 撮る
         run: |
-          ids=${gh pr diff "$PR" --name-only | sed -n 's#^frontend/src/themes/\([^/]*\)/.*#\1#p' | sort -u)
+          ids=$(gh pr diff "$PR" --name-only | sed -n 's#^frontend/src/themes/\([^/]*\)/.*#\1#p' | sort -u)
           for id in $ids; do
             [ -f "frontend/src/themes/$id/index.ts" ] || continue
             npm run -w frontend theme-preview -- "$id"
@@ -58,7 +58,7 @@ jobs:
           [ ${#gifs[@]} -gt 0 ] || exit 0
 
           # 開いているPRの番号。閉じたPRのGIFを消すのに使う
-          open=${gh pr list --state open --json number --jq '.[].number')
+          open=$(gh pr list --state open --json number --jq '.[].number')
 
           # 前においた物をとってくる。枝がまだなければ、空から始める
           url="https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git"
