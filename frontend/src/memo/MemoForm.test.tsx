@@ -2,6 +2,17 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoForm } from "./MemoForm";
+import type { Letter } from "../letter/letterApi";
+
+const letter: Letter = {
+  id: "santoka-1020",
+  monthDay: "10-20",
+  title: "歩かない日はさみしい",
+  author: "種田山頭火",
+  work: "行乞記",
+  dateLine: "十月廿日　晴、曇、雨、そして晴",
+  body: ["歩かない日はさみしい、……"],
+};
 
 const base = {
   date: "2026年10月12日(月)",
@@ -63,12 +74,44 @@ describe("MemoForm", () => {
   });
 
   it("一言を渡されたら、日付のすぐ下に出す", () => {
-    render(<MemoForm {...base} word="いま、本当はどうしたい？" />);
+    render(
+      <MemoForm {...base} word="いま、本当はどうしたい？" letter={null} />,
+    );
 
     const word = screen.getByText("いま、本当はどうしたい？");
     expect(word).toHaveClass("memo-word");
+    expect(word).not.toHaveClass("is-waiting");
     // 一言のすぐ上が、日付の行
     expect(word.previousElementSibling).toHaveTextContent("2026年10月12日(月)");
+  });
+
+  it("手紙が届いた日は、一言の代わりに、封筒とタイトルと書いた人を出す", () => {
+    render(
+      <MemoForm {...base} word="いま、本当はどうしたい？" letter={letter} />,
+    );
+
+    const envelope = screen.getByRole("button", {
+      name: "歩かない日はさみしい 種田山頭火",
+    });
+    // 一言と同じ場所に、同じ線で出す
+    expect(envelope).toHaveClass("memo-word");
+    expect(envelope.previousElementSibling).toHaveTextContent(
+      "2026年10月12日(月)",
+    );
+    expect(
+      screen.queryByText("いま、本当はどうしたい？"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("手紙を聞いているあいだは、一言を見せずに場所だけ取っておく", () => {
+    render(<MemoForm {...base} word="いま、本当はどうしたい？" />);
+
+    expect(screen.getByText("いま、本当はどうしたい？")).toHaveClass(
+      "is-waiting",
+    );
+    expect(
+      screen.queryByRole("button", { name: /種田山頭火/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("一言が無ければ、日付のすぐ下はタイトルになる", () => {

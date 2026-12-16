@@ -22,6 +22,7 @@ import { WrittenMap } from "./memo/WrittenMap";
 import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
+import { useTodayLetter } from "./letter/useTodayLetter";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { useWriting } from "./useWriting";
@@ -75,6 +76,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   const ai = useAi();
   // 書いている間は、周りを薄くする
   const writing = useWriting();
+  const letter = useTodayLetter();
 
   // 開いているメモを書いた日。新しく書くなら今日。例：2026年10月12日(月)
   const editing = m.memos.find((memo) => memo.id === m.editingId);
@@ -86,10 +88,10 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
     weekday: "short",
   });
 
-  // 今日の日記には、mosakuからの一言を添える。前の日の日記には出さない
+  // 今日の日記には、今日の手紙か、mosakuからの一言を添える。前の日の日記には出さない
   const today = new Date();
-  const word =
-    dayKey(writtenAt) === dayKey(today) ? pickWord(WORDS, today) : undefined;
+  const isToday = dayKey(writtenAt) === dayKey(today);
+  const word = isToday ? pickWord(WORDS, today) : undefined;
 
   // 書いた日の順で、前の日記と次の日記
   const { prev, next } = neighbors(m.memos, m.editingId);
@@ -153,6 +155,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
           <MemoForm
             date={date}
             word={word}
+            letter={isToday ? letter : null}
             title={m.title}
             status={m.status}
             isEditing={m.editingId !== null}

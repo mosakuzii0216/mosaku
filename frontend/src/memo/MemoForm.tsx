@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
+import { Mail } from "lucide-react";
+import type { Letter } from "../letter/letterApi";
 
 type Props = {
   date: string;
   // mosakuからの一言。今日の日記のときだけ渡ってくる
   word?: string;
+  // 今日の手紙。undefinedは聞いている途中、nullは手紙が無い日
+  letter?: Letter | null;
   title: string;
   status: string;
   isEditing: boolean;
@@ -17,6 +21,7 @@ type Props = {
 export function MemoForm({
   date,
   word,
+  letter,
   title,
   status,
   isEditing,
@@ -29,6 +34,9 @@ export function MemoForm({
 }: Props) {
   // 保存が終わった知らせにだけ、墨の印を付ける
   const isSaved = status === "保存しました" || status === "更新しました";
+  // 手紙を聞いているあいだは、一言を見せずに場所だけ取っておく
+  // (あとから出すと、タイトルと本文が下にずれるから)
+  const wordClass = letter === undefined ? "memo-word is-waiting" : "memo-word";
   return (
     <>
       {/* 日付の行の右の端に、前の日記と次の日記へ送る矢印を置く */}
@@ -51,7 +59,16 @@ export function MemoForm({
           ›
         </button>
       </p>
-      {word && <p className="memo-word">{word}</p>}
+      {/* 手紙が届いた日は、一言の場所に封筒とタイトルと書いた人を出す */}
+      {letter ? (
+        <button type="button" className="memo-word memo-letter">
+          <Mail size={16} />
+          <span className="memo-letter-title">{letter.title}</span>
+          <span className="memo-letter-from">{letter.author}</span>
+        </button>
+      ) : (
+        word && <p className={wordClass}>{word}</p>
+      )}
       <input
         className="title-input"
         value={title}

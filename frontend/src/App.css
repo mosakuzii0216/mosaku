@@ -94,6 +94,41 @@
   }
 }
 
+/* 手紙を聞いているあいだの一言。見えないけれど、場所は取っておく */
+.memo-word.is-waiting {
+  visibility: hidden;
+}
+
+/* 手紙の封筒。一言と同じ線と字で、封筒とタイトルと書いた人を並べる */
+.memo-letter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  width: 100%;
+  padding: 0 0 0 var(--s3);
+  line-height: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 2px solid var(--accent-border);
+  cursor: pointer;
+}
+
+.memo-letter svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.memo-letter-title {
+  color: var(--text-h);
+}
+
+.memo-letter-from {
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
 .title-input {
   /* 枠も下線も外す。紙に書いた見出しに見せる */
   width: 100%;
