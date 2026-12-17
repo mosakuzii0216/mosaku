@@ -103,6 +103,17 @@ describe("MemoForm", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("封筒を押すと、手紙を開く", async () => {
+    const onOpenLetter = vi.fn();
+    render(<MemoForm {...base} letter={letter} onOpenLetter={onOpenLetter} />);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "歩かない日はさみしい 種田山頭火" }),
+    );
+
+    expect(onOpenLetter).toHaveBeenCalledOnce();
+  });
+
   it("手紙を聞いているあいだは、一言を見せずに場所だけ取っておく", () => {
     render(<MemoForm {...base} word="いま、本当はどうしたい？" />);
 

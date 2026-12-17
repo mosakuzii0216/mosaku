@@ -828,6 +828,42 @@
   border-radius: 999px;
 }
 
+/* 開いた手紙。本文は明朝で、行をゆったり取って読ませる */
+.letter-date {
+  font-family: var(--heading);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.letter-body {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  font-family: var(--heading);
+  font-size: 16px;
+  line-height: 2;
+  color: var(--text-h);
+}
+
+.letter-from {
+  margin-top: var(--s4);
+  padding-top: var(--s2);
+  font-size: 13px;
+  text-align: right;
+  border-top: 1px solid var(--border);
+}
+
+/* 返事を書くは右下に。閉じると同じ丸い形で、こちらだけアクセントの色にする */
+.letter-reply {
+  display: block;
+  margin: var(--s4) 0 0 auto;
+  font-size: 14px;
+  color: var(--accent);
+  border-color: var(--accent-border);
+  border-radius: 999px;
+}
+
 /* 引き出しの中では、一覧だけを送る */
 .drawer > .memo-list {
   /* flexの中の子は、普通は中身より小さくならない。0まで縮めてよいことにして、溢れた分を送る */

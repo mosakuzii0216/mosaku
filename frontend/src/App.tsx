@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Placeholder } from "@tiptap/extensions";
@@ -23,6 +24,8 @@ import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
 import { useTodayLetter } from "./letter/useTodayLetter";
+import { LetterView } from "./letter/LetterView";
+import { writeReply } from "./letter/writeReply";
 import { AiPane } from "./ai/AiPane";
 import { useAi } from "./ai/useAi";
 import { useWriting } from "./useWriting";
@@ -53,6 +56,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   const [isListOpen, setIsListOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [isLetterOpen, setIsLetterOpen] = useState(false);
 
   // マウスのある画面か。スマホでは、急にキーボードを出さないために見る
   const canFocus = matchMedia("(hover: hover)").matches;
@@ -113,6 +117,13 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
     if (canFocus) editor?.commands.focus();
   };
 
+  // 返事を書く。先に手紙を閉じて、奥の本文を推せる状態に戻してから描き始める
+  // 閉じるのを待たずに描き始めると、スマホでキーボードが出ない)
+  const reply = () => {
+    flushSync(() => setIsLetterOpen(false));
+    if (editor && letter) writeReply(editor, letter);
+  };
+
   // ログアウトしたら、名札が無い状態から読み直す(新しい匿名ユーザになる)
   const handleLogout = async () => {
     await logout();
@@ -132,8 +143,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
 
   return (
     <div className={writing.isWriting ? "page is-writing" : "page"}>
-      {/* 引き出しや招待が開いているあいだ、奥は押せないようにする */}
-      <div inert={isListOpen || isInviteOpen}>
+      {/* 引き出しや招待や手紙が開いているあいだ、奥は押せないようにする */}
+      <div inert={isListOpen || isInviteOpen || isLetterOpen}>
         <AppHeader
           query={query}
           theme={theme}
@@ -156,6 +167,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
             date={date}
             word={word}
             letter={isToday ? letter : null}
+            onOpenLetter={() => setIsLetterOpen(true)}
             title={m.title}
             status={m.status}
             isEditing={m.editingId !== null}
@@ -233,6 +245,18 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
           onRevoke={revokeInvitation}
         />
       </Drawer>
+
+      {/* 今日の手紙は、封筒を押すとモーダルで開く */}
+      {letter && (
+        <Drawer
+          isOpen={isLetterOpen}
+          label="今日の手紙"
+          variant="modal"
+          onClose={() => setIsLetterOpen(false)}
+        >
+          <LetterView letter={letter} onReply={reply} />
+        </Drawer>
+      )}
 
       {/* 選べるAIが届いてから出す。届く前に出すと、はじめに選んでおくAIが決まらない */}
       {isAiOpen && ai.providers && (

@@ -8,6 +8,8 @@ type Props = {
   word?: string;
   // 今日の手紙。undefinedは聞いている途中、nullは手紙が無い日
   letter?: Letter | null;
+  // 封筒を押したときに、手紙を開く
+  onOpenLetter?: () => void;
   title: string;
   status: string;
   isEditing: boolean;
@@ -22,6 +24,7 @@ export function MemoForm({
   date,
   word,
   letter,
+  onOpenLetter,
   title,
   status,
   isEditing,
@@ -61,7 +64,11 @@ export function MemoForm({
       </p>
       {/* 手紙が届いた日は、一言の場所に封筒とタイトルと書いた人を出す */}
       {letter ? (
-        <button type="button" className="memo-word memo-letter">
+        <button
+          type="button"
+          className="memo-word memo-letter"
+          onClick={onOpenLetter}
+        >
           <Mail size={16} />
           <span className="memo-letter-title">{letter.title}</span>
           <span className="memo-letter-from">{letter.author}</span>
