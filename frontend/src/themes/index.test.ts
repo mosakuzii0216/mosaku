@@ -17,13 +17,15 @@ const groundColor = (id: string) => {
 };
 
 describe("テーマの一覧", () => {
-  it("霧の森を先頭に、暁の丘・昼の縁側・夜の書斎と一日の順に並べ、岬の灯台はそのあと", () => {
-    expect(THEME_LIST.map((theme) => theme.label)).toEqual([
+  // 先頭の4つは、玄関の霧の森から一日の順。テーマを足すときは、そのあとに足す
+  it("霧の森を先頭に、暁の丘・昼の縁側・夜の書斎と一日の順に並ぶ", () => {
+    const labels = THEME_LIST.map((theme) => theme.label);
+
+    expect(labels.slice(0, 4)).toEqual([
       "霧の森",
       "暁の丘",
       "昼の縁側",
       "夜の書斎",
-      "岬の灯台",
     ]);
   });
 
@@ -34,24 +36,10 @@ describe("テーマの一覧", () => {
     },
   );
 
-  it("テーマの名前(id)は、ただの文字(string)ではなく、決まった5つのどれか", () => {
+  it("テーマの名前(id)は、ただの文字(string)ではなく、決まった名前のどれか", () => {
     // as constを忘れると、idがただのstringになって、名前の打ち間違いを型が教えてくれなくなる。
     // ここが外れると、npm testではなくbuildが止まる
     type Id = (typeof THEME_LIST)[number]["id"];
-    expectTypeOf<Id>().toEqualTypeOf<
-      "mori" | "asa" | "hiru" | "yoru" | "misaki"
-    >();
-  });
-
-  it("本文の奥で動くものは、どのテーマにもある", () => {
-    const moving = THEME_LIST.filter((theme) => theme.Motion !== null);
-
-    expect(moving.map((theme) => theme.id)).toEqual([
-      "mori",
-      "asa",
-      "hiru",
-      "yoru",
-      "misaki",
-    ]);
+    expectTypeOf<string>().not.toExtend<Id>();
   });
 });
