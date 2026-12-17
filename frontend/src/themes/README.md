@@ -14,7 +14,6 @@
 3. `themes/<id>/index.ts` で、名前・上の帯の色・動きの部品をまとめる。`as const` を付ける。動きが無ければ `Motion: null`
 4. `themes/index.ts` の `THEME_LIST` に足す。この並びが、設定に並ぶ窓の順になる
 5. `index.html` の先読みの `themes` と `colors` に足す。Reactより先に色を塗って、開いた瞬間に違う色が見えないようにするため
-6. `themes/index.test.ts` の、並びと動きのテーマを直す
 
 App.tsx・main.tsx・theme.ts・index.css・App.css は触らない。
 
