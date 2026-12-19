@@ -78,6 +78,18 @@ describe('LetterService', () => {
     expect(await countFor(user.id)).toBe(1);
   });
 
+  it('today()は、今日の月日の手紙が1通だけの日も、開き直したら同じ手紙を返す', async () => {
+    const user = await prisma.user.create({ data: {} });
+    await service.today(user.id, noon('2026-12-17'));
+
+    // 本物の箱は1日に1通。開き直しても、封筒が一言に変わらない
+    const again = await service.today(
+      user.id,
+      new Date('2026-12-17T13:00:00Z'),
+    );
+    expect(again?.id).toBe('b');
+  });
+
   it('today()は、次の日には次の日の月日の手紙を届ける', async () => {
     const user = await prisma.user.create({ data: {} });
     await service.today(user.id, noon('2026-12-16'));
