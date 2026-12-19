@@ -13,7 +13,7 @@ description: 週に1回、mosakuの新しいテーマを1つ作ってPRを出す
 
 ```bash
 gh api "repos/mosakuzii0216/mosaku/pulls?state=open&per_page=100" \
-  --jq '.[] | select(.head.ref | startswith("themes/")) | "\(.number) \(.head.ref)"'
+  --jq '.[] | select(.head.ref | startswith("theme/")) | "\(.number) \(.head.ref)"'
 ```
 
 - 出てきたら、新しいテーマは作らない。「4. コメントに沿って直す」へ進む
@@ -35,7 +35,7 @@ PRの本文は、guide.md の「PR」の5つの見出しで書いて、`/tmp/pr.
 ```bash
 gh api repos/mosakuzii0216/mosaku/pulls \
   -f title="feat(frontend): ⚪︎⚪︎のテーマを追加" \
-  -f head="theme/<id>" -f base=main
+  -f head="theme/<id>" -f base=main \
   -F body=@/tmp/pr.md
 ```
 
