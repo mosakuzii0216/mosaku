@@ -50,7 +50,7 @@ export class InvitationService {
       );
     }
     if ((await this.remaining(userId, now)) === 0) {
-      throw new ForbiddenException('招待コードは3枚までです');
+      throw new ForbiddenException(`招待コードは${LIMIT}枚までです`);
     }
 
     // サーバの場所で日付がずれないように、UTCで1ヶ月足す
