@@ -81,22 +81,22 @@
   .camp .flame {
     transform-box: fill-box;
     transform-origin: bottom;
-    animation: flicker 4.5s ease-in-out infinite;
+    animation: flame-flicker 4.5s ease-in-out infinite;
   }
 
   .camp .glow {
-    animation: breathe 6s ease-in-out infinite;
+    animation: fire-breathe 6s ease-in-out infinite;
   }
 
   .camp .ember {
-    animation-name: rise;
+    animation-name: ember-rise;
     animation-timing-function: ease-out;
     animation-iteration-count: infinite;
   }
 }
 
 /* 炎が、縦に少し伸び縮みして、わずかに傾く */
-@keyframes flicker {
+@keyframes flame-flicker {
   0%,
   100% {
     transform: scale(1, 1) skewX(0deg);
@@ -110,7 +110,7 @@
 }
 
 /* 明かりが、ゆっくり強く弱く */
-@keyframes breathe {
+@keyframes fire-breathe {
   0%,
   100% {
     opacity: 0.6;
@@ -121,7 +121,7 @@
 }
 
 /* 火の粉は、炎の上から昇って、流れながら消える */
-@keyframes rise {
+@keyframes ember-rise {
   0% {
     transform: translate(0, 0);
     opacity: 0;
