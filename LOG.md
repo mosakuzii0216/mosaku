@@ -1026,3 +1026,7 @@ Night 34-3: PRのコメントにGIFを貼る
 
 - 今日は面倒臭いなってときにPR内のデザインを見てマージするだけでいいのすごく楽だ。
 - prをmergeしたらmerge commitってできるよね？そのmerge commitって私のgithubのprofileの草にカウントされるのかな？
+
+Night 34-4: テーマの決まりのtypo修正
+
+- 特に感想はなし
