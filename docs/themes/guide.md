@@ -6,7 +6,7 @@
 ## お題
 
 - `docs/themes/ideas.md` の「次に作る」を上から見て、まだ作っていない最初の案を作る
-- 案の名前はそのまま使う。案に書いてあるのは、名前と芯(場所と光の一部)だけ。色・動き・形の細部は、下のトーンに合わせて自分で決める
+- 案の名前はそのまま使う。案に書いてあるのは、名前と芯(場所と光の一言)だけ。色・動き・形の細部は、下のトーンに合わせて自分で決める
 - 案に「(明るい)」とあるものは、足したあとで明るいテーマが全体の5分の1に収まるときだけ作る。収まらなければ飛ばして、次の案を作る。明るいかどうかは、CSSの `color-scheme` で見る
 - 作った案は、同じPRの中で「作った」へ移す
 - 案がなければ、トーンに沿ってお題を自分で決めて作る。同じPRで、次の案を3つ「次に作る」に足す
@@ -33,7 +33,7 @@
 ## 触っていい所
 
 - 触る：`frontend/src/themes/<id>/`（新しく作る）・`themes/index.ts`・`index.html`の先読み・`docs/themes/ideas.md`
-- 触らない：今るテーマ・今あるテスト・`App.tsx`・`main.tsx`・`theme.ts`・`index.css`・`App.css`・`backend`・`package.json`・`.github`・`.claude`
+- 触らない：今あるテーマ・今あるテスト・`App.tsx`・`main.tsx`・`theme.ts`・`index.css`・`App.css`・`backend`・`package.json`・`.github`・`.claude`
 - 新しいテーマのテストは、足して良い。今あるテストは、書き換えない
 - `src/sky` の部品は使ってよい。直さない
 - 見本は、一番新しい `themes/misaki/`
@@ -48,7 +48,7 @@
 - 動く物(粒・星・筋)は、合わせて50個まで。いまの5つは最大46
 - 動きは `prefers-reduced-motion: no-preference` の中だけ。止めると、静かな絵になること
 - 動きの部品には、テストを付ける（見本は `misaki/Lighthouse.test.tsx`）
-- `npm run -w frontend theme-preview -- <id>` が動くなら、撮ったGIFを自分で見る。PCで3MB。スマホで1.2MBを超えたら動く物を減らす
+- `npm run -w frontend theme-preview -- <id>` が動くなら、撮ったGIFを自分で見る。PCで3MB・スマホで1.2MBを超えたら、動くものを減らす
 
 ## PR
 
