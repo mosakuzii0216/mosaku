@@ -28,7 +28,7 @@
           var t = localStorage.getItem("mosaku-theme");
           // 昼は以前、lightという名前だった。
           if (t === "light") t = "hiru";
-          var themes = ["mori", "asa", "hiru", "yoru", "misaki"];
+          var themes = ["mori", "asa", "hiru", "yoru", "misaki", "yaei"];
           if (!themes.includes(t)) t = "mori";
           document.documentElement.setAttribute("data-theme", t);
           // 上の帯の色も、テーマの地の色に。それぞれのテーマのindex.tsのcolorに揃える
@@ -38,6 +38,7 @@
             hiru: "#faf6ee",
             asa: "#1b1a30",
             misaki: "#172b47",
+            yaei: "#1a1410",
           };
           document
             .querySelector('meta[name="theme-color"]')
