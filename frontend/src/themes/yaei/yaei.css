@@ -1,0 +1,157 @@
+/* 旅の野営。焚き火の前で、今日歩いた道を書き留める */
+:root[data-theme="yaei"] {
+  color-scheme: dark;
+
+  --text: #d6c8b6;
+  --text-h: #f6ead8;
+  --bg: #16110d;
+  --border: rgba(214, 200, 182, 0.16);
+  --code-bg: #211913;
+  --accent: #f0a35e;
+  --accent-bg: rgba(240, 163, 94, 0.1);
+  --accent-border: rgba(240, 163, 94, 0.4);
+  --title-glow: 0 0 18px rgba(240, 163, 94, 0.16);
+  --head-bg: transparent;
+  /* 焚き火を置く横の位置(左から) */
+  --fire-x: 78%;
+  /* 上の帯の色。iPhoneはhtmlの地の色を使うので、空の上の端にそろえる */
+  background: #1a1410;
+}
+
+/* 夜の野営地。上は夜空の藍がかった黒、下の地面は焚き火に照らされて、ほのかに赤い */
+:root[data-theme="yaei"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse 50% 28% at var(--fire-x) 100%,
+      rgba(240, 140, 70, 0.16),
+      transparent 70%
+    ),
+    linear-gradient(#1a1410, var(--bg) 60%, #0e0a07);
+}
+
+/* 焚き火。右の下に置く。下の端が画面の下 */
+.camp {
+  position: fixed;
+  left: calc(var(--fire-x) - 60px);
+  bottom: 0;
+  width: 120px;
+  height: 80px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.camp .fire {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* 火の明かり。炎のまわりの暖かい光 */
+.camp .glow {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 260px;
+  height: 200px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 80%,
+    rgba(255, 170, 90, 0.2),
+    transparent 70%
+  );
+  opacity: 0.7;
+}
+
+/* 火の粉。ふだんは炎の上にとどまって、ほのかに見える */
+.camp .ember {
+  position: absolute;
+  bottom: 48px;
+  border-radius: 50%;
+  background: #ffcf91;
+  box-shadow: 0 0 6px 1px rgba(255, 160, 80, 0.5);
+  opacity: 0;
+}
+
+/* 動きを減らす設定の人には、炎と明かりだけを静かに灯す(火の粉は出さない) */
+@media (prefers-reduced-motion: no-preference) {
+  .camp .flame {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: flicker 4.5s ease-in-out infinite;
+  }
+
+  .camp .glow {
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  .camp .ember {
+    animation-name: rise;
+    animation-timing-function: ease-out;
+    animation-iteration-count: infinite;
+  }
+}
+
+/* 炎が、縦に少し伸び縮みして、わずかに傾く */
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  30% {
+    transform: scale(0.96, 1.08) skewX(-2deg);
+  }
+  65% {
+    transform: scale(1.03, 0.94) skewX(2deg);
+  }
+}
+
+/* 明かりが、ゆっくり強く弱く */
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* 火の粉は、炎の上から昇って、流れながら消える */
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(var(--drift), -55vh);
+    opacity: 0;
+  }
+}
+
+/* AIの席が日記の右に並ぶ広い画面では、焚き火も席に隠れないように左に寄せる。
+* 1100pxは、App.cssの.ai-paneに揃える */
+@media (min-width: 1100px) {
+  body:has(.ai-pane) {
+    --fire-x: calc(100% - 480px);
+  }
+}
+
+/* 設定のテーマの窓。夜の地面と、小さな焚き火の光 */
+.theme-switch [data-theme="yaei"] {
+  color: #f6ead8;
+  background:
+    radial-gradient(circle at 75% 85%, #ffd9a0 0, transparent 2px),
+    radial-gradient(
+      ellipse 50% 30% at 75% 90%,
+      rgba(255, 150, 70, 0.4),
+      transparent 70%
+    ),
+    linear-gradient(#1a1410, #16110d 60%, #0e0a07);
+}
