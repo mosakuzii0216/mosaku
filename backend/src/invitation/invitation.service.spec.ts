@@ -82,9 +82,10 @@ describe('InvitationService', () => {
     await service.create(user.id, now);
     await service.create(user.id, now);
 
-    await expect(service.create(user.id, now)).rejects.toThrow(
-      ForbiddenException,
-    );
+    // 4枚目は、上限の枚数を入れた文で断る
+    const fourth = service.create(user.id, now);
+    await expect(fourth).rejects.toThrow(ForbiddenException);
+    await expect(fourth).rejects.toThrow('招待コードは3枚までです');
   });
 
   it('create()は開発者なら何枚でも作る', async () => {
