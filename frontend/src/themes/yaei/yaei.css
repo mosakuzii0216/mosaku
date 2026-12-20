@@ -1,0 +1,255 @@
+/* 旅の野営。焚き火の前で、今日歩いた道を書き留める */
+:root[data-theme="yaei"] {
+  color-scheme: dark;
+
+  --text: #d6c8b6;
+  --text-h: #f6ead8;
+  --bg: #16110d;
+  --border: rgba(214, 200, 182, 0.16);
+  --code-bg: #211913;
+  --accent: #f0a35e;
+  --accent-bg: rgba(240, 163, 94, 0.1);
+  --accent-border: rgba(240, 163, 94, 0.4);
+  --title-glow: 0 0 18px rgba(240, 163, 94, 0.16);
+  --head-bg: transparent;
+  /* 焚き火を置く横の位置(左から)。画面の真ん中 */
+  --fire-x: 50%;
+  /* 上の帯の色。iPhoneはhtmlの地の色を使うので、空の上の端にそろえる */
+  background: #1a1410;
+}
+
+/* 夜の野営地。上は夜空の藍がかった黒、下の地面は火に近いほど暗く沈む。火の明かりは.campが足す */
+:root[data-theme="yaei"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#1a1410, var(--bg) 60%, #0e0a07);
+}
+
+/* 焚き火。画面の下の真ん中に置く。火の形は描かず、円いグラデーションの光で火を表す。
+* --rが光の半径。短い辺の82%で、広い画面でも800pxまで */
+.camp {
+  --r: min(82vmin, 800px);
+
+  position: fixed;
+  left: var(--fire-x);
+  bottom: 0;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.camp .bed,
+.camp .core,
+.camp .hot {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+
+/* 広くやわらかい明かり。半円に広がって、外へ行くほど赤く暗くなる */
+.camp .bed {
+  left: calc(var(--r) * -1);
+  width: calc(var(--r) * 2);
+  height: var(--r);
+  background: radial-gradient(
+    circle var(--r) at 50% 100%,
+    rgba(235, 95, 35, 0.19),
+    rgba(200, 70, 25, 0.114) 28%,
+    rgba(140, 45, 18, 0.057) 58%,
+    rgba(120, 45, 20, 0.019) 82%,
+    transparent
+  );
+}
+
+/* 中くらいの赤み */
+.camp .core {
+  left: calc(var(--r) * -0.5);
+  width: var(--r);
+  height: calc(var(--r) * 0.62);
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    rgba(255, 140, 60, 0.19),
+    rgba(235, 95, 35, 0.095) 45%,
+    transparent
+  );
+}
+
+/* 根元の熱い芯。3枚が重なる、いちばん明るい所。字との差が4.5:1を切らない上限にしてある */
+.camp .hot {
+  left: calc(var(--r) * -0.2);
+  width: calc(var(--r) * 0.4);
+  height: calc(var(--r) * 0.26);
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    rgba(255, 200, 110, 0.15),
+    rgba(255, 150, 70, 0.068) 50%,
+    transparent
+  );
+}
+
+/* 火の粉。ふだんは見えない。昇るのは、動きを減らさない設定のときだけ */
+.camp .ember {
+  position: absolute;
+  bottom: 6px;
+  left: var(--x);
+  opacity: 0;
+}
+
+/* 火の粉の粒。昇る動きは.ember、横ゆれはこの粒が受け持つ */
+.camp .ember::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #ffc27d;
+  box-shadow: 0 0 8px 2px rgba(255, 140, 60, 0.5);
+}
+
+/* 色は3色。白っぽい熱いのと、橙と、赤みの冷めたのを、順に混ぜる */
+.camp .ember:nth-of-type(3n + 1)::after {
+  background: #fff1cf;
+}
+
+.camp .ember:nth-of-type(3n)::after {
+  background: #f5944c;
+}
+
+/* 動きを減らす設定の人には、光だけを静かに灯す(火の粉は出さない) */
+@media (prefers-reduced-motion: no-preference) {
+  .camp .bed {
+    animation: fire-bed 7s ease-in-out infinite;
+  }
+
+  .camp .core {
+    animation: fire-core 4.4s ease-in-out infinite;
+  }
+
+  .camp .hot {
+    animation: fire-hot 2.9s ease-in-out infinite;
+  }
+
+  .camp .ember {
+    animation-name: ember-rise;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
+    animation-iteration-count: infinite;
+  }
+
+  .camp .ember::after {
+    animation: ember-sway var(--sway-seconds) ease-in-out infinite alternate;
+  }
+}
+
+/* 広い明かりが、ゆっくり息をするように強く弱く */
+@keyframes fire-bed {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* 赤みが、不ぞろいに、縦に少し伸び縮みする */
+@keyframes fire-core {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1, 1);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.04, 1.1);
+  }
+  37% {
+    opacity: 0.78;
+    transform: scale(0.97, 0.93);
+  }
+  58% {
+    opacity: 0.95;
+    transform: scale(1.02, 1.06);
+  }
+  80% {
+    opacity: 0.8;
+    transform: scale(0.99, 0.97);
+  }
+}
+
+/* 熱い芯は、いちばん早く、大きくゆらぐ */
+@keyframes fire-hot {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1, 1);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.06, 1.14);
+  }
+  45% {
+    opacity: 0.7;
+    transform: scale(0.94, 0.9);
+  }
+  70% {
+    opacity: 0.95;
+    transform: scale(1.03, 1.08);
+  }
+}
+
+/* 火の粉は、根元から昇って、流れながら小さくなって消える */
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(var(--drift), calc(var(--rise) * -1)) scale(0.5);
+    opacity: 0;
+  }
+}
+
+/* 昇りながら、左右にゆれる */
+@keyframes ember-sway {
+  from {
+    transform: translateX(calc(var(--sway) * -1));
+  }
+  to {
+    transform: translateX(var(--sway));
+  }
+}
+
+/* AIの席が日記の右に並ぶ広い画面では、焚き火も日記の真ん中に寄せる。
+* 1100pxと360pxは、App.cssの.ai-paneに揃える */
+@media (min-width: 1100px) {
+  body:has(.ai-pane) {
+    --fire-x: calc((100% - 360px) / 2);
+  }
+}
+
+/* 設定のテーマの窓。夜の地面と、下の真ん中の火の光 */
+.theme-switch [data-theme="yaei"] {
+  color: #f6ead8;
+  background:
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(255, 200, 110, 0.55) 0,
+      transparent 22px
+    ),
+    radial-gradient(
+      ellipse 60% 70% at 50% 100%,
+      rgba(235, 95, 35, 0.55),
+      transparent
+    ),
+    linear-gradient(#1a1410, #16110d 60%, #0e0a07);
+}
