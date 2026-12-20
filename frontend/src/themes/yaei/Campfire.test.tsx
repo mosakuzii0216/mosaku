@@ -2,11 +2,13 @@ import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import { Campfire } from "./Campfire";
 
-// "11s"のような秒の書き方を、数にする。sが無いとブラウザは読まないので、NaNにする
-const seconds = (value: string) =>
-  value.endsWith("s") ? parseFloat(value) : NaN;
+// "11s"や"3.2vmin"のような、単位つきの値を数にする。単位が違うと、ブラウザは読まないので、NaNにする
+const amount = (value: string, unit: string) =>
+  value.endsWith(unit) ? parseFloat(value) : NaN;
 
 const embers = () => [...document.querySelectorAll<HTMLElement>(".ember")];
+const custom = (el: HTMLElement, name: string) =>
+  el.style.getPropertyValue(name);
 
 describe("Campfire", () => {
   it("飾りなので、読み上げには出さない", () => {
@@ -18,55 +20,80 @@ describe("Campfire", () => {
     );
   });
 
-  it("火の粉は14個。星より少し大きい2〜3px", () => {
+  it("火の形は描かない。光は、広い明かり・赤み・熱い芯の3枚", () => {
     render(<Campfire />);
 
-    expect(embers()).toHaveLength(14);
-    for (const el of embers()) {
-      expect(parseFloat(el.style.width)).toBeGreaterThanOrEqual(2);
-      expect(parseFloat(el.style.width)).toBeLessThanOrEqual(3);
+    expect(document.querySelector(".camp svg")).toBeNull();
+    for (const name of [".bed", ".core", ".hot"]) {
+      expect(document.querySelectorAll(`.camp ${name}`)).toHaveLength(1);
     }
   });
 
-  it("どの火の粉も、9〜14秒かけてゆっくり昇る", () => {
+  it("火の粉は38個。星より少し大きい2.2〜4.2px", () => {
+    render(<Campfire />);
+
+    expect(embers()).toHaveLength(38);
+    for (const el of embers()) {
+      expect(parseFloat(el.style.width)).toBeGreaterThanOrEqual(2.2);
+      expect(parseFloat(el.style.width)).toBeLessThanOrEqual(4.2);
+    }
+  });
+
+  it("動くものは、光3枚と火の粉を合わせて、50個までに収める", () => {
+    render(<Campfire />);
+
+    const moving = document.querySelectorAll(
+      ".camp .bed, .camp .core, .camp .hot, .camp .ember",
+    );
+    expect(moving.length).toBeLessThanOrEqual(50);
+  });
+
+  it("どの火の粉も、8〜14秒かけて昇る", () => {
     render(<Campfire />);
 
     for (const el of embers()) {
-      const s = seconds(el.style.animationDuration);
-      expect(s).toBeGreaterThanOrEqual(9);
+      const s = amount(el.style.animationDuration, "s");
+      expect(s).toBeGreaterThanOrEqual(8);
       expect(s).toBeLessThanOrEqual(14);
     }
   });
 
   it("火の粉ごとに、昇る途中から始める", () => {
     render(<Campfire />);
-    const delays = embers().map((el) => seconds(el.style.animationDelay));
+    const delays = embers().map((el) => amount(el.style.animationDelay, "s"));
 
     for (const delay of delays) expect(delay).toBeLessThanOrEqual(0);
     // みんな同じずれだと、一斉に昇る
-    expect(new Set(delays).size).toBeGreaterThan(10);
+    expect(new Set(delays).size).toBeGreaterThan(30);
   });
 
-  it("火の粉は、炎のすぐ上から出て、流れる幅も小さい", () => {
+  it("火の粉は、真ん中の近くから出て、画面の5〜9割の高さまで昇る", () => {
     render(<Campfire />);
 
     for (const el of embers()) {
-      // left: calc(50% + 12px) の12を取り出す
-      const x = parseFloat(el.style.left.match(/([-\d.]+)px/)![1]);
-      const drift = parseFloat(el.style.getPropertyValue("--drift"));
-      expect(Math.abs(x)).toBeLessThanOrEqual(24);
-      expect(Math.abs(drift)).toBeLessThanOrEqual(30);
+      expect(Math.abs(amount(custom(el, "--x"), "vmin"))).toBeLessThanOrEqual(
+        11,
+      );
+      // 流れる幅は、左へ18vminから、右へ34vminまで(少し右へ流れる)
+      const drift = amount(custom(el, "--drift"), "vmin");
+      expect(drift).toBeGreaterThanOrEqual(-18.2);
+      expect(drift).toBeLessThanOrEqual(33.8);
+      const rise = amount(custom(el, "--rise"), "vh");
+      expect(rise).toBeGreaterThanOrEqual(56);
+      expect(rise).toBeLessThanOrEqual(86);
     }
   });
 
-  it("炎は、defsで名前を付けた色で塗る", () => {
+  it("横ゆれは、3〜8pxを、2〜5秒で往復する", () => {
     render(<Campfire />);
-    // 名前を打ち間違えると、エラーにならずに、炎が消えるだけになる
-    const fill = document.querySelector(".flame")!.getAttribute("fill");
-    const names = [...document.querySelectorAll("defs [id]")].map(
-      (el) => `url(#${el.id})`,
-    );
 
-    expect(names).toEqual([fill]);
+    for (const el of embers()) {
+      const sway = amount(custom(el, "--sway"), "px");
+      expect(sway).toBeGreaterThanOrEqual(3);
+      expect(sway).toBeLessThanOrEqual(8);
+      const s = amount(custom(el, "--sway-seconds"), "s");
+      expect(s).toBeGreaterThanOrEqual(2);
+      expect(s).toBeLessThanOrEqual(5);
+    }
   });
 });

@@ -7,6 +7,6 @@ export const yaei = {
   label: "旅の野営",
   // ブラウザの上の帯の色。yaei.cssでhtmlに塗る地の色にそろえる
   color: "#1a1410",
-  // 本文の奥で動くもの。焚き火の炎と、昇っていく火の粉
+  // 本文の奥で動くもの。画面の下の真ん中の火の光と、昇っていく火の粉
   Motion: Campfire,
 } as const;
