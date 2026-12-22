@@ -23,6 +23,7 @@ model Memo {
   userId      String    @map("user_id")
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   contentText String?   @map("content_text")
+  memoTag     MemoTag[]
 
   @@index([userId])
   @@map("memos")
@@ -41,6 +42,7 @@ model User {
   createdInvitations Invitation[]     @relation("CreatedInvitations")
   usedInvitation     Invitation?      @relation("UsedInvitation")
   letterDeliveries   LetterDelivery[]
+  tags               Tag[]
 
   @@map("users")
 }
@@ -143,4 +145,32 @@ model LetterDelivery {
   // 1人に届くのは、1日1通まで
   @@unique([userId, day])
   @@map("letter_deliveries")
+}
+
+// メモに紐付けるタグ。複数紐付けられる
+model Tag {
+  id        String    @id @default(cuid())
+  name      String    @db.VarChar(20)
+  color     String?   @db.VarChar(20)
+  theme     String?   @db.VarChar(30)
+  createdAt DateTime  @default(now()) @map("created_at")
+  userId    String    @map("user_id")
+  memoTags  MemoTag[]
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@map("tags")
+}
+
+// メモとタグの紐付けテーブル。
+model MemoTag {
+  memoId    String   @map("memo_id")
+  tagId     String   @map("tag_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  memo      Memo     @relation(fields: [memoId], references: [id], onDelete: Cascade)
+
+  @@id([memoId, tagId])
+  @@index([tagId])
+  @@map("memo_tags")
 }
