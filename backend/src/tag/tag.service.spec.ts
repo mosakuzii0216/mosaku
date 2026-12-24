@@ -1,5 +1,9 @@
 import { Test } from '@nestjs/testing';
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { TagService } from './tag.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -80,5 +84,62 @@ describe('TagService', () => {
     const again = service.create(user.id, { name: ' 旅' });
     await expect(again).rejects.toThrow(ConflictException);
     await expect(again).rejects.toThrow('同じ名前のタグがあります');
+  });
+
+  it('update()は、送った項目だけ変える。null を送ると色やテーマを外す', async () => {
+    const user = await userOf();
+    const tag = await service.create(user.id, {
+      name: '旅',
+      color: 'ai',
+      theme: 'mori',
+    });
+
+    const renamed = await service.update(user.id, tag.id, { name: '旅行' });
+    expect(renamed).toMatchObject({ name: '旅行', color: 'ai', theme: 'mori' });
+
+    const plain = await service.update(user.id, tag.id, { theme: null });
+    expect(plain).toMatchObject({ name: '旅行', color: 'ai', theme: null });
+  });
+
+  it('update()は、名前の決まりに合わなければ400、ほかのタグと同じ名前なら409', async () => {
+    const user = await userOf();
+    const tag = await tagOf(user.id, '旅');
+    await tagOf(user.id, '仕事');
+
+    await expect(
+      service.update(user.id, tag.id, { name: ' ' }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.update(user.id, tag.id, { name: '仕事' }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('update()とremove()は、他人のタグなら404', async () => {
+    const owner = await userOf();
+    const stranger = await userOf();
+    const tag = await tagOf(owner.id, '旅');
+
+    await expect(
+      service.update(stranger.id, tag.id, { name: '仕事' }),
+    ).rejects.toThrow(NotFoundException);
+    await expect(service.remove(stranger.id, tag.id)).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(
+      await prisma.tag.findUnique({ where: { id: tag.id } }),
+    ).toMatchObject({ name: '旅' });
+  });
+
+  it('remove()は、タグを消して日記から外す。日記は残る', async () => {
+    const user = await userOf();
+    const memo = await memoOf(user.id);
+    const tag = await tagOf(user.id, '旅');
+    await prisma.memoTag.create({ data: { memoId: memo.id, tagId: tag.id } });
+
+    await service.remove(user.id, tag.id);
+
+    expect(await prisma.tag.count()).toBe(0);
+    expect(await prisma.memoTag.count()).toBe(0);
+    expect(await prisma.memo.count()).toBe(1);
   });
 });

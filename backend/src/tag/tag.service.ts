@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  NotFoundException,
   Injectable,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -9,6 +10,9 @@ import { TAG_NAME_MAX, tagName } from './tag';
 
 // 一覧で返す形。Tagに、付いている日記のidを足す
 export type TagWithMemos = Tag & { memoIds: string[] };
+
+// 色とテーマ。nullを送ると外す。送らなければ今のまま
+export type Look = { color?: string | null; theme?: string | null };
 
 @Injectable()
 export class TagService {
@@ -28,20 +32,60 @@ export class TagService {
     }));
   }
 
-  async create(
+  async create(userId: string, input: { name: string } & Look): Promise<Tag> {
+    const name = this.nameOf(input.name);
+    return this.saving(() =>
+      this.prisma.tag.create({
+        data: { userId, name, color: input.color, theme: input.theme },
+      }),
+    );
+  }
+
+  // 送った項目だけ変える
+  async update(
     userId: string,
-    input: { name: string; color?: string; theme?: string },
+    id: string,
+    input: { name?: string } & Look,
   ): Promise<Tag> {
-    const name = tagName(input.name);
+    const name = input.name === undefined ? undefined : this.nameOf(input.name);
+    const { count } = await this.saving(() =>
+      this.prisma.tag.updateMany({
+        where: { id, userId },
+        data: { name, color: input.color, theme: input.theme },
+      }),
+    );
+
+    if (count === 0) {
+      throw new NotFoundException();
+    }
+    return this.prisma.tag.findUniqueOrThrow({ where: { id } });
+  }
+
+  // 消すと、ついていた日記からも外れる(日記は残る)
+  async remove(userId: string, id: string): Promise<void> {
+    const { count } = await this.prisma.tag.deleteMany({
+      where: { id, userId },
+    });
+
+    if (count === 0) {
+      throw new NotFoundException();
+    }
+  }
+
+  // 名前を決まりどおりに整える。合わなければ400
+  private nameOf(input: string): string {
+    const name = tagName(input);
     if (name === null) {
       throw new BadRequestException(`タグの名前は1〜${TAG_NAME_MAX}字です`);
     }
+    return name;
+  }
+
+  // 同じ名前のタグがもうあると、DBがP2002で断ってくる。それを409に変える
+  private async saving<T>(run: () => Promise<T>): Promise<T> {
     try {
-      return await this.prisma.tag.create({
-        data: { userId, name, color: input.color, theme: input.theme },
-      });
+      return await run();
     } catch (e) {
-      // 同じ名前のタグがもうあると、DBがP2002で断ってくる
       if (
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2002'
