@@ -1,0 +1,174 @@
+/* 海の底。光の届かない深さ。自分の灯りだけをたよりに書く */
+:root[data-theme="soko"] {
+  color-scheme: dark;
+
+  --text: #c3d6dc;
+  --text-h: #e8f4f6;
+  --bg: #07131c;
+  --border: rgba(195, 214, 220, 0.16);
+  --code-bg: #0d212d;
+  --accent: #8fe0d4;
+  --accent-bg: rgba(143, 224, 212, 0.1);
+  --accent-border: rgba(143, 224, 212, 0.4);
+  --title-glow: 0 0 18px rgba(143, 224, 212, 0.16);
+  --head-bg: transparent;
+  /* 灯りを置く横の位置(左から)。画面の真ん中 */
+  --abyss-x: 50%;
+  /* 上の帯の色。iPhoneはhtmlの地の色を使うので、水の上の端にそろえる */
+  background: #0a1a24;
+}
+
+/* 深い水。上はわずかに青く、下へ行くほど光が消えて黒に沈む。灯りは.abyssが足す */
+:root[data-theme="soko"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#0a1a24, var(--bg) 55%, #030a10);
+}
+
+/* 自分の灯り。画面の下寄りの真ん中に置く。形は描かず、円いグラデーションの光で表す。
+* --rが光の半径。短い辺の80%で、広い画面でも780pxまで */
+.abyss {
+  --r: min(80vmin, 780px);
+
+  position: fixed;
+  left: var(--abyss-x);
+  bottom: 18vh;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.abyss .abyss-halo,
+.abyss .abyss-flame {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* 広くやわらかい水の明るみ。外へ行くほど青く暗くなる */
+.abyss .abyss-halo {
+  left: calc(var(--r) * -1);
+  top: calc(var(--r) * -1);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  background: radial-gradient(
+    circle closest-side,
+    rgba(110, 215, 200, 0.12),
+    rgba(60, 150, 160, 0.07) 35%,
+    rgba(30, 90, 120, 0.032) 65%,
+    transparent
+  );
+}
+
+/* 手もとの灯り。いちばん明るい所。字との差が4.5:1を切らない上限にしてある */
+.abyss .abyss-flame {
+  left: calc(var(--r) * -0.22);
+  top: calc(var(--r) * -0.22);
+  width: calc(var(--r) * 0.44);
+  height: calc(var(--r) * 0.44);
+  background: radial-gradient(
+    circle closest-side,
+    rgba(170, 245, 230, 0.12),
+    rgba(110, 215, 200, 0.06) 50%,
+    transparent
+  );
+}
+
+/* マリンスノー。ふだんは見えない。沈むのは、動きを減らさない設定のときだけ */
+.abyss .abyss-snow {
+  position: absolute;
+  left: var(--x);
+  /* 画面の上の外から沈み始める。.abyssは画面の下から18vhにあるので、-100vhで上の外になる */
+  top: -100vh;
+  border-radius: 50%;
+  background: #cfeff0;
+  opacity: 0;
+}
+
+/* 動きを減らす設定の人には、灯りだけを静かに灯す(粒は出さない) */
+@media (prefers-reduced-motion: no-preference) {
+  .abyss .abyss-halo {
+    animation: soko-breathe 11s ease-in-out infinite;
+  }
+
+  .abyss .abyss-flame {
+    animation: soko-glow 6.5s ease-in-out infinite;
+  }
+
+  .abyss .abyss-snow {
+    animation-name: soko-sink;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
+/* 広い明るみが、水のゆらぎのように、ゆっくり広がって縮む */
+@keyframes soko-breathe {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* 手もとの灯りが、静かに強く弱く */
+@keyframes soko-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* マリンスノーは、上から下へ、横へ少し流れながら沈む。見えるのは途中だけ */
+@keyframes soko-sink {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(var(--drift), 118vh);
+    opacity: 0;
+  }
+}
+
+/* AIの席が日記の右に並ぶ広い画面では、灯りも日記の真ん中に寄せる。
+* 1100pxと360pxは、App.cssの.ai-paneに揃える */
+@media (min-width: 1100px) {
+  body:has(.ai-pane) {
+    --abyss-x: calc((100% - 360px) / 2);
+  }
+}
+
+/* 設定のテーマの窓。深い水と、真ん中の灯り */
+.theme-switch [data-theme="soko"] {
+  color: #e8f4f6;
+  background:
+    radial-gradient(
+      circle at 50% 62%,
+      rgba(170, 245, 230, 0.6) 0,
+      transparent 16px
+    ),
+    radial-gradient(
+      ellipse 70% 70% at 50% 62%,
+      rgba(60, 150, 160, 0.5),
+      transparent
+    ),
+    linear-gradient(#0a1a24, #07131c 55%, #030a10);
+}
