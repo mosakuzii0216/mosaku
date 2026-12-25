@@ -22,14 +22,14 @@ const SNOW = Array.from({ length: SNOW_COUNT }, (_, k) => {
 // 光の外は真っ暗。そこへ、マリンスノーが沈んでいく。飾りなので、読み上げには出さない
 export function Lamp() {
   return (
-    <div className="lamp" aria-hidden="true">
+    <div className="abyss" aria-hidden="true">
       {/* 光は2枚重ねる。広くやわらかい水の明るみと、手もとの灯り */}
-      <div className="halo" />
-      <div className="flame" />
+      <div className="abyss-halo" />
+      <div className="abyss-flame" />
       {SNOW.map((snow, i) => (
         <span
           key={i}
-          className="snow"
+          className="abyss-snow"
           style={{
             width: snow.size,
             height: snow.size,

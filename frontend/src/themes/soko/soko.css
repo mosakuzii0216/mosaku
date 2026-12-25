@@ -13,12 +13,12 @@
   --title-glow: 0 0 18px rgba(143, 224, 212, 0.16);
   --head-bg: transparent;
   /* 灯りを置く横の位置(左から)。画面の真ん中 */
-  --lamp-x: 50%;
+  --abyss-x: 50%;
   /* 上の帯の色。iPhoneはhtmlの地の色を使うので、水の上の端にそろえる */
   background: #0a1a24;
 }
 
-/* 深い水。上はわずかに青く、下へ行くほど光が消えて黒に沈む。灯りは.lampが足す */
+/* 深い水。上はわずかに青く、下へ行くほど光が消えて黒に沈む。灯りは.abyssが足す */
 :root[data-theme="soko"] body::before {
   content: "";
   position: fixed;
@@ -29,11 +29,11 @@
 
 /* 自分の灯り。画面の下寄りの真ん中に置く。形は描かず、円いグラデーションの光で表す。
 * --rが光の半径。短い辺の80%で、広い画面でも780pxまで */
-.lamp {
+.abyss {
   --r: min(80vmin, 780px);
 
   position: fixed;
-  left: var(--lamp-x);
+  left: var(--abyss-x);
   bottom: 18vh;
   width: 0;
   height: 0;
@@ -41,14 +41,14 @@
   pointer-events: none;
 }
 
-.lamp .halo,
-.lamp .flame {
+.abyss .abyss-halo,
+.abyss .abyss-flame {
   position: absolute;
   border-radius: 50%;
 }
 
 /* 広くやわらかい水の明るみ。外へ行くほど青く暗くなる */
-.lamp .halo {
+.abyss .abyss-halo {
   left: calc(var(--r) * -1);
   top: calc(var(--r) * -1);
   width: calc(var(--r) * 2);
@@ -63,7 +63,7 @@
 }
 
 /* 手もとの灯り。いちばん明るい所。字との差が4.5:1を切らない上限にしてある */
-.lamp .flame {
+.abyss .abyss-flame {
   left: calc(var(--r) * -0.22);
   top: calc(var(--r) * -0.22);
   width: calc(var(--r) * 0.44);
@@ -77,10 +77,10 @@
 }
 
 /* マリンスノー。ふだんは見えない。沈むのは、動きを減らさない設定のときだけ */
-.lamp .snow {
+.abyss .abyss-snow {
   position: absolute;
   left: var(--x);
-  /* 画面の上の外から沈み始める。.lampは画面の下から18vhにあるので、-100vhで上の外になる */
+  /* 画面の上の外から沈み始める。.abyssは画面の下から18vhにあるので、-100vhで上の外になる */
   top: -100vh;
   border-radius: 50%;
   background: #cfeff0;
@@ -89,15 +89,15 @@
 
 /* 動きを減らす設定の人には、灯りだけを静かに灯す(粒は出さない) */
 @media (prefers-reduced-motion: no-preference) {
-  .lamp .halo {
+  .abyss .abyss-halo {
     animation: soko-breathe 11s ease-in-out infinite;
   }
 
-  .lamp .flame {
+  .abyss .abyss-flame {
     animation: soko-glow 6.5s ease-in-out infinite;
   }
 
-  .lamp .snow {
+  .abyss .abyss-snow {
     animation-name: soko-sink;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
@@ -152,7 +152,7 @@
 * 1100pxと360pxは、App.cssの.ai-paneに揃える */
 @media (min-width: 1100px) {
   body:has(.ai-pane) {
-    --lamp-x: calc((100% - 360px) / 2);
+    --abyss-x: calc((100% - 360px) / 2);
   }
 }
 

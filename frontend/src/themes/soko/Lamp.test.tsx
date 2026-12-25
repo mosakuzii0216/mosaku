@@ -6,7 +6,7 @@ import { Lamp } from "./Lamp";
 const amount = (value: string, unit: string) =>
   value.endsWith(unit) ? parseFloat(value) : NaN;
 
-const snows = () => [...document.querySelectorAll<HTMLElement>(".snow")];
+const snows = () => [...document.querySelectorAll<HTMLElement>(".abyss-snow")];
 const custom = (el: HTMLElement, name: string) =>
   el.style.getPropertyValue(name);
 
@@ -14,7 +14,7 @@ describe("Lamp", () => {
   it("飾りなので、読み上げには出さない", () => {
     render(<Lamp />);
 
-    expect(document.querySelector(".lamp")).toHaveAttribute(
+    expect(document.querySelector(".abyss")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
@@ -23,9 +23,9 @@ describe("Lamp", () => {
   it("灯りの形は描かない。光は、広い明るみと手もとの灯りの2枚", () => {
     render(<Lamp />);
 
-    expect(document.querySelector(".lamp svg")).toBeNull();
-    for (const name of [".halo", ".flame"]) {
-      expect(document.querySelectorAll(`.lamp ${name}`)).toHaveLength(1);
+    expect(document.querySelector(".abyss svg")).toBeNull();
+    for (const name of [".abyss-halo", ".abyss-flame"]) {
+      expect(document.querySelectorAll(`.abyss ${name}`)).toHaveLength(1);
     }
   });
 
@@ -43,7 +43,7 @@ describe("Lamp", () => {
     render(<Lamp />);
 
     const moving = document.querySelectorAll(
-      ".lamp .halo, .lamp .flame, .lamp .snow",
+      ".abyss .abyss-halo, .abyss .abyss-flame, .abyss .abyss-snow",
     );
     expect(moving.length).toBeLessThanOrEqual(50);
   });
