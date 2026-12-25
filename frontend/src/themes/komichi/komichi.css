@@ -1,0 +1,141 @@
+/* 雪の小径。雪の降る小径に、街灯がひとつ。光の中に入った雪だけが、白く光る */
+:root[data-theme="komichi"] {
+  color-scheme: dark;
+
+  --text: #cfd4dc;
+  --text-h: #f4efe6;
+  --bg: #0f131c;
+  --border: rgba(207, 212, 220, 0.14);
+  --code-bg: #171c27;
+  --accent: #f2bd7d;
+  --accent-bg: rgba(242, 189, 125, 0.1);
+  --accent-border: rgba(242, 189, 125, 0.4);
+  --title-glow: 0 0 18px rgba(242, 189, 125, 0.16);
+  --head-bg: transparent;
+  /* 街灯を置く横の位置(左から)。画面の右寄り */
+  --lamp-x: 82%;
+  /* 上の帯の色。iPhoneはhtmlの地の色を使うので、空の上の端にそろえる */
+  background: #121723;
+}
+
+/* 雪の夜の小径。上は夜空の紺で、下へ行くほど暗く沈む。
+* 右上に街灯の光。灯の形は描かず、円いグラデーションで光を表す。
+* 灯の芯は画面の上の端に置いて、いちばん明るい所が字に重ならないようにする */
+:root[data-theme="komichi"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle 11vmin at var(--lamp-x) 0,
+      rgba(255, 206, 140, 0.24),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 42vmin 72vh at var(--lamp-x) 0,
+      rgba(255, 184, 104, 0.18),
+      rgba(255, 170, 96, 0.07) 55%,
+      transparent 80%
+    ),
+    linear-gradient(#121723, var(--bg) 50%, #0c1017);
+}
+
+/* 降る雪。画面いっぱいに降らせて、街灯の光の中だけ明るく見せる。
+* 光の外の雪は消さずに、薄く残す */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse 48vmin 80vh at var(--lamp-x) 0,
+    #000,
+    rgba(0, 0, 0, 0.92) 35%,
+    rgba(0, 0, 0, 0.22) 80%
+  );
+  mask-image: radial-gradient(
+    ellipse 48vmin 80vh at var(--lamp-x) 0,
+    #000,
+    rgba(0, 0, 0, 0.92) 35%,
+    rgba(0, 0, 0, 0.22) 80%
+  );
+}
+
+/* 雪の粒。ふだんは止まった絵の高さ(--y)に置く */
+.snowfall .flake {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+}
+
+/* 粒そのもの。降る動きは.flake、横ゆれはこの粒が受け持つ。
+* 街灯に照らされた雪なので、白に少し暖かい色を混ぜる */
+.snowfall .flake::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff3df;
+  box-shadow: 0 0 4px 1px rgba(255, 214, 160, 0.45);
+}
+
+/* 動きを減らす設定の人には、止まった雪を見せる */
+@media (prefers-reduced-motion: no-preference) {
+  .snowfall .flake {
+    top: -2vh;
+    animation-name: komichi-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .snowfall .flake::after {
+    animation: komichi-sway var(--sway-seconds) ease-in-out infinite alternate;
+  }
+}
+
+/* 雪は、上の端から下の端の外まで、少し流れながら降る */
+@keyframes komichi-fall {
+  to {
+    transform: translate(var(--drift), 106vh);
+  }
+}
+
+/* 降りながら、左右にゆれる */
+@keyframes komichi-sway {
+  from {
+    transform: translateX(calc(var(--sway) * -1));
+  }
+  to {
+    transform: translateX(var(--sway));
+  }
+}
+
+/* AIの席が日記の右に並ぶ広い画面では、街灯も日記の右寄りに寄せる。
+* 1100pxと360pxは、App.cssの.ai-paneに揃える */
+@media (min-width: 1100px) {
+  body:has(.ai-pane) {
+    --lamp-x: calc((100% - 360px) * 0.82);
+  }
+}
+
+/* 設定のテーマの窓。夜の紺と、右上の街灯の光と、光の中の雪3粒 */
+.theme-switch [data-theme="komichi"] {
+  color: #f4efe6;
+  background:
+    radial-gradient(circle at 64% 38%, #fff3df 0 1px, transparent 1.6px),
+    radial-gradient(circle at 76% 62%, #fff3df 0 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 30%, #fff3df 0 1px, transparent 1.6px),
+    radial-gradient(
+      circle at 82% 0,
+      rgba(255, 206, 140, 0.5) 0,
+      transparent 18px
+    ),
+    radial-gradient(
+      ellipse 45% 95% at 82% 0,
+      rgba(255, 184, 104, 0.38),
+      transparent
+    ),
+    linear-gradient(#121723, #0f131c 50%, #0c1017);
+}
