@@ -72,6 +72,21 @@ export class TagService {
     }
   }
 
+  // 日記にタグを付ける。もう付いていれば、そのまま
+  async attach(userId: string, id: string, memoId: string): Promise<void> {
+    await this.findBoth(userId, id, memoId);
+    await this.prisma.memoTag.createMany({
+      data: [{ memoId, tagId: id }],
+      skipDuplicates: true,
+    });
+  }
+
+  // 日記からタグを外す。付いていなければ、そのまま
+  async detach(userId: string, id: string, memoId: string): Promise<void> {
+    await this.findBoth(userId, id, memoId);
+    await this.prisma.memoTag.deleteMany({ where: { memoId, tagId: id } });
+  }
+
   // 名前を決まりどおりに整える。合わなければ400
   private nameOf(input: string): string {
     const name = tagName(input);
@@ -93,6 +108,22 @@ export class TagService {
         throw new ConflictException('同じ名前のタグがあります');
       }
       throw e;
+    }
+  }
+
+  // タグも日記も、その人のものでなければ404。他人のものがあるかどうかも伝えない
+  private async findBoth(
+    userId: string,
+    tagId: string,
+    memoId: string,
+  ): Promise<void> {
+    const [tags, memos] = await Promise.all([
+      this.prisma.tag.count({ where: { id: tagId, userId } }),
+      this.prisma.memo.count({ where: { id: memoId, userId } }),
+    ]);
+
+    if (tags === 0 || memos === 0) {
+      throw new NotFoundException();
     }
   }
 }

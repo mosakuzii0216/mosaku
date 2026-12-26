@@ -60,6 +60,51 @@ describe('UserService', () => {
     expect(await prisma.user.findUnique({ where: { id: anon.id } })).toBeNull();
   });
 
+  it('merge()は、匿名のときのタグも引き継ぐ。日記に付いたまま', async () => {
+    const anon = await prisma.user.create({ data: {} });
+    const owner = await prisma.user.create({ data: {} });
+    const memo = await prisma.memo.create({
+      data: { title: '', content: {}, userId: anon.id },
+    });
+    const tag = await prisma.tag.create({
+      data: { userId: anon.id, name: '旅' },
+    });
+    await prisma.memoTag.create({ data: { memoId: memo.id, tagId: tag.id } });
+
+    await service.merge(anon.id, owner.id);
+
+    expect(await prisma.tag.findMany()).toMatchObject([
+      { id: tag.id, userId: owner.id },
+    ]);
+    expect(await prisma.memoTag.findMany()).toMatchObject([
+      { memoId: memo.id, tagId: tag.id },
+    ]);
+  });
+
+  it('merge()は、同じ名前のタグがあれば、そちらに付け替える', async () => {
+    const anon = await prisma.user.create({ data: {} });
+    const owner = await prisma.user.create({ data: {} });
+    const memo = await prisma.memo.create({
+      data: { title: '', content: {}, userId: anon.id },
+    });
+    const anonTag = await prisma.tag.create({
+      data: { userId: anon.id, name: '旅' },
+    });
+    const ownerTag = await prisma.tag.create({
+      data: { userId: owner.id, name: '旅' },
+    });
+    await prisma.memoTag.create({
+      data: { memoId: memo.id, tagId: anonTag.id },
+    });
+
+    await service.merge(anon.id, owner.id);
+
+    expect(await prisma.tag.findMany()).toMatchObject([{ id: ownerTag.id }]);
+    expect(await prisma.memoTag.findMany()).toMatchObject([
+      { memoId: memo.id, tagId: ownerTag.id },
+    ]);
+  });
+
   it('merge()はパスキーを持つユーザを吸収しない', async () => {
     const other = await prisma.user.create({ data: {} });
     const owner = await prisma.user.create({ data: {} });

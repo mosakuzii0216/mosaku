@@ -142,4 +142,59 @@ describe('TagService', () => {
     expect(await prisma.memoTag.count()).toBe(0);
     expect(await prisma.memo.count()).toBe(1);
   });
+
+  it('attach()は日記にタグを付ける。2回付けても1つのまま', async () => {
+    const user = await userOf();
+    const memo = await memoOf(user.id);
+    const tag = await tagOf(user.id, '旅');
+
+    await service.attach(user.id, tag.id, memo.id);
+    await service.attach(user.id, tag.id, memo.id);
+
+    expect(await prisma.memoTag.findMany()).toMatchObject([
+      { memoId: memo.id, tagId: tag.id },
+    ]);
+  });
+
+  it('attach()は、他人の日記にも、他人のタグでも404', async () => {
+    const user = await userOf();
+    const stranger = await userOf();
+    const myMemo = await memoOf(user.id);
+    const myTag = await tagOf(user.id, '旅');
+    const theirMemo = await memoOf(stranger.id);
+    const theirTag = await tagOf(stranger.id, '旅');
+
+    await expect(
+      service.attach(user.id, myTag.id, theirMemo.id),
+    ).rejects.toThrow(NotFoundException);
+    await expect(
+      service.attach(user.id, theirTag.id, myMemo.id),
+    ).rejects.toThrow(NotFoundException);
+    expect(await prisma.memoTag.count()).toBe(0);
+  });
+
+  it('detach()は日記からタグを外す。付いていなくても、そのまま', async () => {
+    const user = await userOf();
+    const memo = await memoOf(user.id);
+    const tag = await tagOf(user.id, '旅');
+    await service.attach(user.id, tag.id, memo.id);
+
+    await service.detach(user.id, tag.id, memo.id);
+    await service.detach(user.id, tag.id, memo.id);
+
+    expect(await prisma.memoTag.count()).toBe(0);
+  });
+
+  it('detach()は、他人のタグなら404', async () => {
+    const owner = await userOf();
+    const stranger = await userOf();
+    const memo = await memoOf(owner.id);
+    const tag = await tagOf(owner.id, '旅');
+    await service.attach(owner.id, tag.id, memo.id);
+
+    await expect(service.detach(stranger.id, tag.id, memo.id)).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(await prisma.memoTag.count()).toBe(1);
+  });
 });

@@ -17,20 +17,43 @@ export class UserService {
     return this.prisma.user.create({ data: {} });
   }
 
-  // 匿名ユーザのメモを本登録ユーザに引き継いで、匿名ユーザを消す
+  // 匿名ユーザのメモとタグを本登録ユーザに引き継いで、匿名ユーザを消す
   async merge(fromUserId: string, toUserId: string): Promise<void> {
     if (fromUserId === toUserId) return;
 
     // パスキーやGoogleで登録済みのユーザは別人なので統合しない
     if (await this.isRegistered(fromUserId)) return;
 
-    await this.prisma.$transaction([
-      this.prisma.memo.updateMany({
+    await this.prisma.$transaction(async (tx) => {
+      await tx.memo.updateMany({
         where: { userId: fromUserId },
         data: { userId: toUserId },
-      }),
-      this.prisma.user.delete({ where: { id: fromUserId } }),
-    ]);
+      });
+      // タグは、同じ名前のタグがあればそちらに付け替え、無ければそのまま渡す
+      const mine = await tx.tag.findMany({ where: { userId: toUserId } });
+      const theirs = await tx.tag.findMany({
+        where: { userId: fromUserId },
+        include: { memoTags: true },
+      });
+      for (const tag of theirs) {
+        const same = mine.find((t) => t.name === tag.name);
+        if (same) {
+          await tx.memoTag.createMany({
+            data: tag.memoTags.map((m) => ({
+              memoId: m.memoId,
+              tagId: same.id,
+            })),
+            skipDuplicates: true,
+          });
+        } else {
+          await tx.tag.update({
+            where: { id: tag.id },
+            data: { userId: toUserId },
+          });
+        }
+      }
+      await tx.user.delete({ where: { id: fromUserId } });
+    });
   }
 
   // パスキーを1つでも持っているか (=本登録済みか)
