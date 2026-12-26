@@ -12,8 +12,9 @@
   --accent-border: rgba(242, 189, 125, 0.4);
   --title-glow: 0 0 18px rgba(242, 189, 125, 0.16);
   --head-bg: transparent;
-  /* 街灯を置く横の位置(左から)。画面の右寄り */
-  --lamp-x: 82%;
+  /* 街灯を置く横の位置(左から)。画面の右寄り。
+  * 岬の灯台も--lamp-xを使うので、頭にkomichiを付けて分ける */
+  --komichi-lamp-x: 82%;
   /* 上の帯の色。iPhoneはhtmlの地の色を使うので、空の上の端にそろえる */
   background: #121723;
 }
@@ -28,12 +29,12 @@
   z-index: -1;
   background:
     radial-gradient(
-      circle 11vmin at var(--lamp-x) 0,
+      circle 11vmin at var(--komichi-lamp-x) 0,
       rgba(255, 206, 140, 0.24),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 42vmin 72vh at var(--lamp-x) 0,
+      ellipse 42vmin 72vh at var(--komichi-lamp-x) 0,
       rgba(255, 184, 104, 0.18),
       rgba(255, 170, 96, 0.07) 55%,
       transparent 80%
@@ -50,13 +51,13 @@
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image: radial-gradient(
-    ellipse 48vmin 80vh at var(--lamp-x) 0,
+    ellipse 48vmin 80vh at var(--komichi-lamp-x) 0,
     #000,
     rgba(0, 0, 0, 0.92) 35%,
     rgba(0, 0, 0, 0.22) 80%
   );
   mask-image: radial-gradient(
-    ellipse 48vmin 80vh at var(--lamp-x) 0,
+    ellipse 48vmin 80vh at var(--komichi-lamp-x) 0,
     #000,
     rgba(0, 0, 0, 0.92) 35%,
     rgba(0, 0, 0, 0.22) 80%
@@ -113,10 +114,10 @@
 }
 
 /* AIの席が日記の右に並ぶ広い画面では、街灯も日記の右寄りに寄せる。
-* 1100pxと360pxは、App.cssの.ai-paneに揃える */
+* 1100pxと360pxは、App.cssの.ai-paneに揃える。ほかのテーマには効かせない */
 @media (min-width: 1100px) {
-  body:has(.ai-pane) {
-    --lamp-x: calc((100% - 360px) * 0.82);
+  :root[data-theme="komichi"] body:has(.ai-pane) {
+    --komichi-lamp-x: calc((100% - 360px) * 0.82);
   }
 }
 
