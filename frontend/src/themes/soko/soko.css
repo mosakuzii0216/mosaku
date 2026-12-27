@@ -1,0 +1,214 @@
+/* 海の底。光の届かない深さで、夜光が寄せては返す。泡が上へのぼっていく */
+:root[data-theme="soko"] {
+  color-scheme: dark;
+
+  --text: #c3d6dc;
+  --text-h: #e8f4f6;
+  --bg: #07131c;
+  --border: rgba(195, 214, 220, 0.16);
+  --code-bg: #0d212d;
+  --accent: #78d2ff;
+  --accent-bg: rgba(120, 210, 255, 0.1);
+  --accent-border: rgba(120, 210, 255, 0.4);
+  --title-glow: 0 0 18px rgba(120, 210, 255, 0.16);
+  --head-bg: transparent;
+  /* 上の帯の色。iPhoneはhtmlの地の色を使うので、水の上の端にそろえる */
+  background: #0a1a24;
+}
+
+/* 深い水。上はわずかに青く、下へ行くほど光が消えて黒に沈む。夜光は.soko-seaが足す */
+:root[data-theme="soko"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#0a1a24, var(--bg) 55%, #030a10);
+}
+
+/* 夜光と泡を入れる箱。画面いっぱいに敷いて、はみ出た泡は見せない */
+.soko-sea {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 底に残る、夜光のなごり。波が引いても、底はうっすら明るい */
+.soko-sea::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 18% at 50% 100%,
+    rgba(60, 160, 220, 0.1),
+    transparent
+  );
+}
+
+/* 寄せる夜光の波。形は描かず、底の端から広がる円いグラデーションで光を表す。
+* 画面より左右に10%ずつ広くして、端で光が切れて見えないようにする */
+.soko-sea .soko-wave {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 50vh;
+  opacity: 0.6;
+  background: radial-gradient(
+    ellipse 56% 40% at var(--x) 100%,
+    rgba(120, 220, 255, 0.29),
+    rgba(70, 170, 245, 0.16) 40%,
+    rgba(40, 120, 220, 0.06) 70%,
+    transparent
+  );
+}
+
+/* 波が寄せたときだけ光る粒。夜光虫は、波にゆすられると光る */
+.soko-sea .soko-spark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #c4f1ff;
+  box-shadow: 0 0 6px 1.5px rgba(100, 210, 255, 0.55);
+  opacity: 0;
+}
+
+/* 泡。底の下の外から、上へのぼる。のぼるのは.soko-bubble、横ゆれはこの泡が受け持つ */
+.soko-sea .soko-bubble {
+  position: absolute;
+  left: var(--x);
+  top: 100%;
+  opacity: 0;
+}
+
+/* 泡そのもの。左上に小さな照り返し、ふちが少し明るい */
+.soko-sea .soko-bubble::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(240, 252, 255, 0.95) 0 20%,
+    rgba(170, 225, 245, 0.2) 42%,
+    rgba(160, 220, 245, 0.6) 70%,
+    transparent 80%
+  );
+}
+
+/* 動きを減らす設定の人には、止まった波の光だけを見せる(粒と泡は出さない)。
+* 秒数とずれは、Seabed.tsxが1つずつ決める */
+@media (prefers-reduced-motion: no-preference) {
+  .soko-sea .soko-wave {
+    opacity: 0;
+    animation: soko-wave ease-in-out infinite;
+  }
+
+  .soko-sea .soko-spark {
+    animation: soko-spark ease-out infinite;
+  }
+
+  .soko-sea .soko-bubble {
+    animation: soko-rise linear infinite;
+  }
+
+  .soko-sea .soko-bubble::after {
+    animation: soko-wobble var(--wobble-seconds) ease-in-out infinite alternate;
+  }
+}
+
+/* 波は下から寄せて明るくなり、少し広がりながら引いていく */
+@keyframes soko-wave {
+  0% {
+    opacity: 0;
+    transform: translateY(6vh) scaleX(0.92);
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(2vh) scaleX(1.04);
+  }
+}
+
+/* 粒は、波がいちばん寄った頃にふっと光って、すぐ消える */
+@keyframes soko-spark {
+  0%,
+  26% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 泡は、少し流れながら上の端の外までのぼる。底の光の近くは明るく、上へ行くほど薄れる。
+* 上へ行くほど、水に押されなくなって少しふくらむ */
+@keyframes soko-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  6% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  92% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -106vh) scale(1.15);
+  }
+}
+
+/* のぼりながら、左右にゆれる */
+@keyframes soko-wobble {
+  from {
+    transform: translateX(calc(var(--wobble) * -1));
+  }
+  to {
+    transform: translateX(var(--wobble));
+  }
+}
+
+/* AIの席が日記の右に並ぶ広い画面では、夜光と泡も席を除いた所に収める。
+* 1100pxと360pxは、App.cssの.ai-paneに揃える */
+@media (min-width: 1100px) {
+  body:has(.ai-pane) .soko-sea {
+    right: 360px;
+  }
+}
+
+/* 設定のテーマの窓。深い水と、底で光る夜光と、のぼる泡3つ */
+.theme-switch [data-theme="soko"] {
+  color: #e8f4f6;
+  background:
+    radial-gradient(circle at 30% 50%, #e0f6ff 0 1px, transparent 1.8px),
+    radial-gradient(circle at 58% 28%, #e0f6ff 0 1px, transparent 1.8px),
+    radial-gradient(circle at 76% 56%, #e0f6ff 0 1px, transparent 1.8px),
+    radial-gradient(
+      ellipse 70% 40% at 40% 100%,
+      rgba(120, 220, 255, 0.55),
+      rgba(70, 170, 245, 0.22) 45%,
+      transparent
+    ),
+    linear-gradient(#0a1a24, #07131c 55%, #030a10);
+}
