@@ -27,6 +27,8 @@ import { InvitationController } from './invitation/invitation.controller';
 import { InvitationModule } from './invitation/invitation.module';
 import { LetterController } from './letter/letter.controller';
 import { LetterModule } from './letter/letter.module';
+import { TagController } from './tag/tag.controller';
+import { TagModule } from './tag/tag.module';
 
 @Module({
   imports: [
@@ -39,6 +41,7 @@ import { LetterModule } from './letter/letter.module';
     FeedbackModule,
     InvitationModule,
     LetterModule,
+    TagModule,
   ],
   controllers: [AppController],
   providers: [
@@ -62,6 +65,7 @@ export class AppModule implements NestModule {
         FeedbackController,
         InvitationController,
         LetterController,
+        TagController,
       );
   }
 }
