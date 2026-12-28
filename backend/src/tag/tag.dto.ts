@@ -15,3 +15,20 @@ export class CreateTagDto {
   @MaxLength(30) // VarChar(30)
   theme?: string | null;
 }
+
+// タグを修正するときに受け取る形。送らなかった項目は現状維持。色とテーマはnullで外す
+export class UpdateTagDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  color?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  theme?: string | null;
+}
