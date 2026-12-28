@@ -152,6 +152,30 @@
   outline: none;
 }
 
+/* タグ。タイトルの下と引き出しの上に、丸い札にして並べる */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s2);
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 2px var(--s2);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+/* 引き出しの中では、タグの段は縮めない。送るのは一覧だけ */
+.drawer > .tag-list {
+  flex-shrink: 0;
+}
+
 .editor {
   /* 枠を外して紙にする。行間を広げて読み返しやすく */
   line-height: 1.9;

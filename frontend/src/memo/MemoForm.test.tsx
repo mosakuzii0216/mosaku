@@ -55,6 +55,16 @@ describe("MemoForm", () => {
     expect(onTitleChange).toHaveBeenCalledWith("森");
   });
 
+  it("渡したタグを、タイトルのすぐ下、本文の上に出す", () => {
+    render(<MemoForm {...base} tags={<p>旅</p>} />);
+
+    const tag = screen.getByText("旅");
+    expect(tag.previousElementSibling).toBe(
+      screen.getByPlaceholderText("タイトル"),
+    );
+    expect(tag.nextElementSibling).toHaveClass("editor");
+  });
+
   it("渡された日付をそのまま出す", () => {
     render(<MemoForm {...base} />);
 

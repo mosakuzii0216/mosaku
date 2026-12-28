@@ -37,6 +37,9 @@ import {
   fetchInvitations,
   revokeInvitation,
 } from "./invitation/invitationApi";
+import { TagList } from "./tag/TagList";
+import { tagsOf } from "./tag/tagsOf";
+import { useTags } from "./tag/useTags";
 
 type Props = { loginFailed?: boolean; inviteFailure?: string | null };
 
@@ -81,6 +84,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   // 書いている間は、周りを薄くする
   const writing = useWriting();
   const letter = useTodayLetter();
+  const { tags } = useTags();
 
   // 開いているメモを書いた日。新しく書くなら今日。例：2026年10月12日(月)
   const editing = m.memos.find((memo) => memo.id === m.editingId);
@@ -169,6 +173,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
             letter={isToday ? letter : null}
             onOpenLetter={() => setIsLetterOpen(true)}
             title={m.title}
+            // タイトルの下には、開いている日記に付いているタグ
+            tags={<TagList tags={tagsOf(tags, m.editingId)} />}
             status={m.status}
             isEditing={m.editingId !== null}
             onTitleChange={m.changeTitle}
@@ -206,6 +212,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
         label="メモ一覧"
         onClose={() => setIsListOpen(false)}
       >
+        {/* 作ったタグを全部、一覧の上に並べる */}
+        <TagList tags={tags} />
         <MemoList
           memos={m.memos}
           editingId={m.editingId}

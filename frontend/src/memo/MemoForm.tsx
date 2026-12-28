@@ -11,6 +11,8 @@ type Props = {
   // 封筒を押したときに、手紙を開く
   onOpenLetter?: () => void;
   title: string;
+  // タイトルの下に並べるもの(開いている日記のタグ)
+  tags?: ReactNode;
   status: string;
   isEditing: boolean;
   onTitleChange: (title: string) => void;
@@ -26,6 +28,7 @@ export function MemoForm({
   letter,
   onOpenLetter,
   title,
+  tags,
   status,
   isEditing,
   onTitleChange,
@@ -83,6 +86,7 @@ export function MemoForm({
         placeholder="タイトル"
         maxLength={100}
       />
+      {tags}
       <div className="editor">{children}</div>
 
       <div className="editor-actions">
