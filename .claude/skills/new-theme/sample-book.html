@@ -1,0 +1,523 @@
+<meta charset="utf-8" />
+<title>【名前】の見本帳</title>
+<meta
+  name="claude:search"
+  content="日記アプリのテーマ「【名前】」の案を3つ、動く画面で見比べるページ。スマホとPCの画面を切り替えて、使う案を番号で選ぶ。"
+/>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600&display=swap"
+/>
+<style>
+  /* 見本帳の型。毎週、3案をこの形で見比べる。
+   * 書き換えるのは、墨付きかっこの中の字と、「例」と書いた3か所(CSS・札・JS)だけ。
+   * 例に入れてあるのは、雪の小径(themes/komichi)を、この見本の大きさに写したもの */
+  :root {
+    color-scheme: dark;
+    --ground: #0b0e15;
+    --ink: #e9e6e0;
+    --muted: #a4a9b4;
+    --line: rgba(233, 230, 224, 0.13);
+    --pick: #f2c488;
+    --f-display: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --f-body:
+      "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui,
+      sans-serif;
+  }
+  html {
+    background: var(--ground);
+  }
+  body {
+    margin: 0;
+    padding-block: 40px 64px;
+    padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+    font: 16px/1.7 var(--f-body);
+    color: var(--ink);
+    background: var(--ground);
+  }
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  /* 題・答え方・画面の切り替え */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .top > div {
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    font: 600 clamp(30px, 5vw, 44px) / 1.2 var(--f-display);
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+  .lede,
+  .answer {
+    max-width: 44em;
+    margin: 10px 0 0;
+  }
+  .lede {
+    color: var(--muted);
+  }
+  .answer a {
+    color: var(--pick);
+  }
+  .view {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .view button {
+    min-height: 40px;
+    padding: 0 18px;
+    font: 500 14px/1 var(--f-body);
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .view button[aria-pressed="true"] {
+    color: var(--ground);
+    background: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--pick);
+    outline-offset: 2px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 44px 32px;
+    margin-top: 32px;
+  }
+  .pc .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  /* 画面の見本。スマホは390×780、PCは1280×720と同じ形。
+   * 中の大きさは、この箱の幅と高さ(cqw・cqh)で決める。テーマにするときは、vw・vhに直す */
+  .pv {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1 / 2;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+  }
+  .pc .pv {
+    max-width: none;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+  }
+  /* 奥の絵(テーマのbody::before)と、動くもの(テーマの動きの部品) */
+  .back,
+  .motion {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .motion > * {
+    position: absolute;
+  }
+
+  /* 画面の中。アプリと同じ並び(上のボタン → 日付 → 一言 → 題 → 本文 → 新規)。--uは本文1字の大きさ */
+  .ui {
+    --u: 4.1cqw;
+    position: absolute;
+    inset: 0;
+    font-family: var(--f-body);
+    color: var(--text);
+  }
+  .pc .ui {
+    --u: 1.75cqw;
+  }
+  .col {
+    position: absolute;
+    top: calc(var(--u) * 2.2);
+    right: var(--u);
+    left: var(--u);
+  }
+  .pc .col {
+    right: 22cqw;
+    left: 22cqw;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 0.9);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: calc(var(--u) * 2.5);
+    padding: 0 calc(var(--u) * 0.85);
+    font-size: calc(var(--u) * 0.84);
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .pill.search {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+  }
+  .pill.search span {
+    opacity: 0.6;
+  }
+  .date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: calc(var(--u) * 2.2) 0 0;
+    font-size: calc(var(--u) * 0.8);
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  .date i {
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 2);
+    height: calc(var(--u) * 2);
+    font: normal calc(var(--u) * 0.95) / 1 var(--f-body);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+  }
+  .hint {
+    margin: 0;
+    padding-left: calc(var(--u) * 0.8);
+    font: 600 calc(var(--u) * 0.84) / 1.7 var(--f-display);
+    letter-spacing: 0.08em;
+    border-left: 2px solid var(--accent-border);
+  }
+  .ttl {
+    margin: calc(var(--u) * 0.6) 0 calc(var(--u) * 1.2);
+    font: 600 calc(var(--u) * 1.4) / 1.35 var(--f-display);
+    letter-spacing: 0.04em;
+    color: var(--text-h);
+    text-shadow: var(--title-glow, none);
+  }
+  .body {
+    font-size: var(--u);
+    line-height: 1.9;
+  }
+  .body p {
+    margin: 0.5em 0;
+  }
+  .new {
+    display: inline-block;
+    margin-top: calc(var(--u) * 1.2);
+    padding: calc(var(--u) * 0.45) calc(var(--u) * 0.95);
+    font-size: calc(var(--u) * 0.95);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--u) * 0.35);
+  }
+
+  /* 案の説明 */
+  .meta {
+    display: grid;
+    gap: 10px;
+  }
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .name h2 {
+    margin: 0;
+    font: 600 24px/1.25 var(--f-display);
+    letter-spacing: 0.06em;
+  }
+  .no {
+    font-size: 20px;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .chip {
+    padding: 5px 10px;
+    font: 500 13px/1 var(--f-body);
+    color: var(--ground);
+    background: var(--pick);
+    border-radius: 999px;
+  }
+  .core {
+    margin: 0;
+  }
+  dl {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  dt {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+
+  .why {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .why h2 {
+    margin: 0 0 12px;
+    font: 600 24px/1.3 var(--f-display);
+    letter-spacing: 0.04em;
+  }
+  .why ul {
+    display: grid;
+    gap: 8px;
+    max-width: 44em;
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .note {
+    margin: 20px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* 例：ここから(案の絵。1案ずつ、.pv[data-t="番号"] の中に書く。@keyframesの名前は、案ごとに変える) */
+
+  /* ① 街灯の下。色の名前は、テーマのCSSと同じ */
+  .pv[data-t="1"] {
+    --text: #cfd4dc;
+    --text-h: #f4efe6;
+    --bg: #0f131c;
+    --border: rgba(207, 212, 220, 0.14);
+    --accent: #f2bd7d;
+    --accent-border: rgba(242, 189, 125, 0.4);
+    --title-glow: 0 0 18px rgba(242, 189, 125, 0.16);
+  }
+  .pv[data-t="1"] .back {
+    background:
+      radial-gradient(
+        circle 11cqmin at 82% 0,
+        rgba(255, 206, 140, 0.24),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 42cqmin 72cqh at 82% 0,
+        rgba(255, 184, 104, 0.18),
+        rgba(255, 170, 96, 0.07) 55%,
+        transparent 80%
+      ),
+      linear-gradient(#121723, var(--bg) 50%, #0c1017);
+  }
+  /* 雪は、街灯の光の中だけ明るく見せる */
+  .pv[data-t="1"] .motion {
+    -webkit-mask-image: radial-gradient(
+      ellipse 48cqmin 80cqh at 82% 0,
+      #000,
+      rgba(0, 0, 0, 0.92) 35%,
+      rgba(0, 0, 0, 0.22) 80%
+    );
+    mask-image: radial-gradient(
+      ellipse 48cqmin 80cqh at 82% 0,
+      #000,
+      rgba(0, 0, 0, 0.92) 35%,
+      rgba(0, 0, 0, 0.22) 80%
+    );
+  }
+  .pv[data-t="1"] .motion span {
+    top: var(--y);
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    background: #fff3df;
+    border-radius: 50%;
+    box-shadow: 0 0 4px 1px rgba(255, 214, 160, 0.45);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pv[data-t="1"] .motion span {
+      top: -2cqh;
+      animation: one-fall var(--seconds) linear var(--delay) infinite;
+    }
+  }
+  @keyframes one-fall {
+    to {
+      transform: translate(var(--drift), 106cqh);
+    }
+  }
+
+  /* 例：ここまで */
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>【名前】の見本帳</h1>
+      <p class="lede">【芯(ネタ帳の一言)】</p>
+      <p class="answer">
+        推しは①。使う案の番号を<a href="【セッションのURL】">このセッション</a
+        >に返すと、その案でPRを作る。「②で、粒は半分」や「①と③を合わせて」でもいい。
+      </p>
+    </div>
+    <div class="view" role="group" aria-label="画面の大きさ">
+      <button
+        type="button"
+        id="view-phone"
+        data-view="phone"
+        aria-pressed="true"
+      >
+        スマホ
+      </button>
+      <button type="button" id="view-pc" data-view="pc" aria-pressed="false">
+        PC
+      </button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 例：ここから(案の札。推しを①に置く) -->
+    <article class="card">
+      <div
+        class="pv"
+        data-t="1"
+        role="img"
+        aria-label="①の画面。右上の街灯の光の中でだけ、降る雪が明るく見える"
+      >
+        <div class="back"></div>
+        <div class="motion"></div>
+        <div class="ui"></div>
+      </div>
+      <div class="meta">
+        <div class="name">
+          <span class="no">①</span>
+          <h2>街灯の下</h2>
+          <span class="chip">推し</span>
+        </div>
+        <p class="core">街灯がひとつ。光の中に入った雪だけが、白く光る。</p>
+        <dl>
+          <dt>光の意味</dt>
+          <dd>
+            立ち止まること。街灯の下で足を止めると、降る雪がよく見える。日記を書くのも、帰り道でちょっと立ち止まるのに似ている。
+          </dd>
+          <dt>動き</dt>
+          <dd>雪40粒がゆっくり降る。光の外では薄く、光の中では明るい。</dd>
+          <dt>今のテーマとの違い</dt>
+          <dd>光が右上に1つ。旅の野営は下の真ん中から、火の粉が昇る。</dd>
+        </dl>
+      </div>
+    </article>
+    <!-- 例：ここまで -->
+  </main>
+
+  <section class="why">
+    <h2>推しが①のわけ</h2>
+    <ul>
+      <li>【わけ1】</li>
+      <li>【わけ2】</li>
+    </ul>
+    <p class="note">
+      動きを減らす設定にしていると、止まった絵で出る。画面の中の字は見本。
+    </p>
+  </section>
+</div>
+
+<!-- どの案の画面にも、同じ字を入れる。PRに付くGIFと同じ日記 -->
+<template id="screen">
+  <div class="col">
+    <div class="bar">
+      <span class="pill">一覧</span>
+      <span class="pill search"><span>検索</span></span>
+      <span class="pill">AI</span>
+      <span class="pill">設定</span>
+    </div>
+    <p class="date"><span>2026年12月29日(火)</span><i>›</i></p>
+    <p class="hint">今日の自分に、一言かけるなら？</p>
+    <p class="ttl">今日のこと</p>
+    <div class="body">
+      <p>今日は、いつもより早く目が覚めた。</p>
+      <p>窓の外がうっすら明るくて、しばらく天井を見ていた。</p>
+      <p>書いているうちに、少しずつ気持ちの形が見えてくる。</p>
+    </div>
+    <span class="new">新規</span>
+  </div>
+</template>
+
+<script>
+  const screen_ = document.getElementById("screen");
+  for (const ui of document.querySelectorAll(".pv .ui")) {
+    ui.append(screen_.content.cloneNode(true));
+  }
+
+  // スマホとPCの切り替え
+  const buttons = document.querySelectorAll(".view button");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      document.body.classList.toggle("pc", button.dataset.view === "pc");
+      for (const b of buttons) {
+        b.setAttribute("aria-pressed", String(b === button));
+      }
+    });
+  }
+
+  // 0〜1の間に、かたまらずにばらける数列。乱数ではないので、いつ開いても同じ並びになる。
+  // 横は0.7548776662、縦(ずれ)は0.569840291で散らす。組み合わせが悪いと、粒が斜めの線に並ぶ
+  const spread = (i, step) => (i * step) % 1;
+
+  // 案の動くもの(.motion)に、部品をcount個入れる。styleOf(i)は、i番目(1から)に付けるCSSの変数
+  function place(number, count, styleOf) {
+    const motion = document.querySelector(`.pv[data-t="${number}"] .motion`);
+    for (let i = 1; i <= count; i++) {
+      const thing = document.createElement("span");
+      for (const [name, value] of Object.entries(styleOf(i))) {
+        thing.style.setProperty(name, value);
+      }
+      motion.append(thing);
+    }
+  }
+
+  // 例：ここから(案の動くもの)
+
+  // ① 雪40粒。横と高さは%、大きさはpx、流れる幅はcqw
+  place(1, 40, (i) => {
+    const height = spread(i, 0.569840291);
+    const seconds = 13 + spread(i, 0.6180339887) * 9;
+    return {
+      "--x": `${(spread(i, 0.7548776662) * 100).toFixed(2)}%`,
+      "--y": `${(height * 100).toFixed(1)}%`,
+      "--size": `${(2 + spread(i, 0.7320508076) * 2.6).toFixed(1)}px`,
+      "--drift": `${((spread(i, 0.4142135624) - 0.5) * 8).toFixed(2)}cqw`,
+      "--seconds": `${seconds.toFixed(1)}s`,
+      "--delay": `${(-height * seconds).toFixed(1)}s`,
+      opacity: (0.55 + spread(i, 0.9134) * 0.45).toFixed(2),
+    };
+  });
+
+  // 例：ここまで
+</script>
