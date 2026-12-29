@@ -9,8 +9,7 @@ afterEach(() => {
 });
 
 // 返事が来ないままだと「保存中...」で止まって、次の保存も、別の日記へ移ることもできない
-// Night36-1のStep 1で .skip を外す
-describe.skip("返事が20秒来なければ、失敗にする", () => {
+describe("返事が20秒来なければ、失敗にする", () => {
   it.each([
     ["新しい日記の保存", () => apiMemoRepository.create(input)],
     ["書き換えの保存", () => apiMemoRepository.update("a", input)],

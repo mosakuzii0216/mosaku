@@ -111,8 +111,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// Night36-1のStep 1で .skip を外す
-describe.skip("保存できなかったとき", () => {
+describe("保存できなかったとき", () => {
   it("電波が戻ったら、書き足さなくても保存し直す", async () => {
     const { write, hook } = await openA();
     server.online = false;
@@ -156,8 +155,7 @@ describe.skip("保存できなかったとき", () => {
   });
 });
 
-// Night36-1のStep 2で .skip を外す
-describe.skip("別の日記へ移るとき", () => {
+describe("別の日記へ移るとき", () => {
   it("書いた分を保存してから移る", async () => {
     const { write, pressB, editor } = await openA();
     write("書いてすぐ移る。");
