@@ -176,6 +176,110 @@
   flex-shrink: 0;
 }
 
+/* タイトルの下のタグの段。白紙のページでも高さを取っておく(保存したときに、本文が下にずれないように) */
+.memo-tags {
+  min-height: 32px;
+  margin-bottom: var(--s3);
+}
+
+/* 付いているタグと「＋」を、1つの段に並べる。窓は段の下に開く */
+.tag-picker {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+}
+
+.tag-picker > .tag-list {
+  margin: 0;
+}
+
+/* 「＋」。点線の丸にして、付いているタグと見分ける */
+.tag-add {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  /* 付いているタグと同じ高さ。指でも押しやすい */
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border-style: dashed;
+  cursor: pointer;
+}
+
+.tag-add:hover,
+.tag-add[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* タグを付ける窓。ヘッダーのメニュー(.menu-panel)と同じ形 */
+.tag-panel {
+  position: absolute;
+  top: calc(100% + var(--s2));
+  left: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 14em;
+  max-width: min(280px, calc(100vw - 2 * var(--s4)));
+  padding: var(--s3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+/* 新しいタグの名前を打つ欄と「作る」 */
+.tag-new {
+  display: flex;
+  gap: var(--s2);
+}
+
+.tag-new input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--s1) var(--s3);
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-h);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.tag-new input:focus {
+  outline: none;
+  border-color: var(--accent-border);
+}
+
+.tag-new button {
+  flex-shrink: 0;
+  padding: var(--s1) var(--s3);
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* 指で押す端末では、窓の中を大きくする。打つ欄は16px(小さいとスマホが拡大する) */
+@media (pointer: coarse) {
+  .tag-new input,
+  .tag-new button {
+    min-height: 40px;
+  }
+
+  .tag-new input {
+    font-size: 16px;
+  }
+}
+
 .editor {
   /* 枠を外して紙にする。行間を広げて読み返しやすく */
   line-height: 1.9;
@@ -344,19 +448,35 @@
 }
 
 /* 書いている間は、周りを薄くする。書いた字と背景だけが残る */
-.page.is-writing :is(.app-head, .memo-date, .memo-word, .editor-actions),
+.page.is-writing
+  :is(.app-head, .memo-date, .memo-word, .memo-tags, .editor-actions),
 .page.is-writing .title-input:placeholder-shown {
   opacity: 0.15;
 }
 
 /* 描き始めたら、ゆっくり薄くなる。マウスを動かしたら、すぐ戻る */
 @media (prefers-reduced-motion: no-preference) {
-  .page :is(.app-head, .memo-date, .memo-word, .editor-actions, .title-input) {
+  .page
+    :is(
+      .app-head,
+      .memo-date,
+      .memo-word,
+      .memo-tags,
+      .editor-actions,
+      .title-input
+    ) {
     transition: opacity 0.4s ease;
   }
 
   .page.is-writing
-    :is(.app-head, .memo-date, .memo-word, .editor-actions, .title-input) {
+    :is(
+      .app-head,
+      .memo-date,
+      .memo-word,
+      .memo-tags,
+      .editor-actions,
+      .title-input
+    ) {
     transition: opacity 1.5s ease 0.5s;
   }
 }

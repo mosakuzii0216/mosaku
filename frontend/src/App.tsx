@@ -38,8 +38,8 @@ import {
   revokeInvitation,
 } from "./invitation/invitationApi";
 import { TagList } from "./tag/TagList";
-import { tagsOf } from "./tag/tagsOf";
 import { useTags } from "./tag/useTags";
+import { TagPicker } from "./tag/TagPicker";
 
 type Props = { loginFailed?: boolean; inviteFailure?: string | null };
 
@@ -84,7 +84,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   // 書いている間は、周りを薄くする
   const writing = useWriting();
   const letter = useTodayLetter();
-  const { tags } = useTags();
+  const { tags, attachByName } = useTags();
 
   // 開いているメモを書いた日。新しく書くなら今日。例：2026年10月12日(月)
   const editing = m.memos.find((memo) => memo.id === m.editingId);
@@ -173,8 +173,17 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
             letter={isToday ? letter : null}
             onOpenLetter={() => setIsLetterOpen(true)}
             title={m.title}
-            // タイトルの下には、開いている日記に付いているタグ
-            tags={<TagList tags={tagsOf(tags, m.editingId)} />}
+            // タイトルの下には、開いている日記に付いているタグと「＋」
+            // 白紙のページには、まだ付ける先が無いので出さない
+            tags={
+              m.editingId !== null && (
+                <TagPicker
+                  tags={tags}
+                  memoId={m.editingId}
+                  onAttachByName={attachByName}
+                />
+              )
+            }
             status={m.status}
             isEditing={m.editingId !== null}
             onTitleChange={m.changeTitle}

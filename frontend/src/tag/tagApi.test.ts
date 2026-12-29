@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { fetchTags, type Tag } from "./tagApi";
+import { attachTag, createTag, fetchTags, type Tag } from "./tagApi";
 
 const tags: Tag[] = [
   { id: "t1", name: "旅", color: null, theme: "mori", memoIds: ["m1"] },
@@ -30,5 +30,64 @@ describe("fetchTags", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(res));
 
     await expect(fetchTags()).rejects.toThrow("500");
+  });
+});
+
+describe("createTag", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("名前をJSONで送って作り、作ったタグを返す", async () => {
+    // 作ったばかりのタグには、どの日記も付いていない。サーバはmemoIdsを返さない
+    const made = { id: "t3", name: "読んだ本", color: null, theme: null };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(made), { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await createTag("読んだ本")).toEqual(made);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/tags$/);
+    expect(init.method).toBe("POST");
+    expect(init.headers).toEqual({ "Content-Type": "application/json" });
+    expect(init.credentials).toBe("include");
+    expect(JSON.parse(init.body)).toEqual({ name: "読んだ本" });
+  });
+
+  // 同じ名前のタグがもうあると、サーバは409で断る
+  it("サーバが409を返したら、投げる", async () => {
+    const body = JSON.stringify({ statusCode: 409, message: "同じ名前" });
+    const res = new Response(body, { status: 409 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(res));
+
+    await expect(createTag("旅")).rejects.toThrow("409");
+  });
+});
+
+describe("attachTag", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("タグのidと日記のidを道に入れて、PUTで送る", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await attachTag("t1", "m1");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/tags\/t1\/memos\/m1$/);
+    expect(init.method).toBe("PUT");
+    expect(init.credentials).toBe("include");
+  });
+
+  // 自分のものではないタグや日記には付けられない(サーバが404で断る)
+  it("サーバが404を返したら、投げる", async () => {
+    const res = new Response(null, { status: 404 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(res));
+
+    await expect(attachTag("t1", "m9")).rejects.toThrow("404");
   });
 });

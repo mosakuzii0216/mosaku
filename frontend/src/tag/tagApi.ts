@@ -20,3 +20,24 @@ export async function fetchTags(): Promise<Tag[]> {
   if (!res.ok) throw new Error(`tags failed: ${res.status}`);
   return res.json() as Promise<Tag[]>;
 }
+
+// タグを作る。作ったばかりで、どの日記にも付いていないので、サーバはmemoIdsを返さない。
+export async function createTag(name: string): Promise<Omit<Tag, "memoIds">> {
+  const res = await fetch(`${API_BASE}/tags`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(`create tag failed: ${res.status}`);
+  return res.json() as Promise<Omit<Tag, "memoIds">>;
+}
+
+// 日記にタグを付ける
+export async function attachTag(tagId: string, memoId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/tags/${tagId}/memos/${memoId}`, {
+    method: "PUT",
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`attach failed: ${res.status}`);
+}

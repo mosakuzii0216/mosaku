@@ -86,7 +86,8 @@ export function MemoForm({
         placeholder="タイトル"
         maxLength={100}
       />
-      {tags}
+      {/* タグの段。白紙のページでも高さを取っておく(保存したときに、本文が下にずれないように) */}
+      <div className="memo-tags">{tags}</div>
       <div className="editor">{children}</div>
 
       <div className="editor-actions">

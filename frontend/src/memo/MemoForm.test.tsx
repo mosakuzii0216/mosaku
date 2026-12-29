@@ -55,14 +55,15 @@ describe("MemoForm", () => {
     expect(onTitleChange).toHaveBeenCalledWith("森");
   });
 
-  it("渡したタグを、タイトルのすぐ下、本文の上に出す", () => {
+  it("渡したタグを、タイトルのすぐ下、本文の上の段に出す", () => {
     render(<MemoForm {...base} tags={<p>旅</p>} />);
 
-    const tag = screen.getByText("旅");
-    expect(tag.previousElementSibling).toBe(
+    // タグは段の中に入る。段は、白紙のページでも高さを取っておくための入れ物
+    const row = screen.getByText("旅").parentElement;
+    expect(row?.previousElementSibling).toBe(
       screen.getByPlaceholderText("タイトル"),
     );
-    expect(tag.nextElementSibling).toHaveClass("editor");
+    expect(row?.nextElementSibling).toHaveClass("editor");
   });
 
   it("渡された日付をそのまま出す", () => {

@@ -1,45 +1,67 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { createMemo, openList, pressNew } from "./helpers";
 
-test("日記に付いたタグはタイトルの下に、作ったタグは全部、一覧の上に並ぶ", async ({
+// タイトルの下の「＋」を押して、名前を打って付ける
+async function attachByName(page: Page, name: string) {
+  const input = page.getByRole("textbox", { name: "新しいタグの名前" });
+  // 窓が閉じていれば、「＋」を押して開く
+  if (!(await input.isVisible())) {
+    const add = page.getByRole("button", { name: "タグを付ける" });
+    await expect(add).toBeVisible();
+    await add.click();
+  }
+  await input.fill(name);
+  await input.press("Enter");
+  // 付け終わると、欄が空に戻る
+  await expect(input).toHaveValue("");
+}
+
+test("「＋」から名前を打って付けると、タイトルの下と一覧の上に並ぶ。開き直しても残る", async ({
   page,
 }) => {
-  // タグを作って付ける画面は、まだ無い(35-7で作る)。
-  // サーバが返すタグの一覧を、ここで決める。旅だけが、あとで書く日記に付いている
-  let memoId = "";
-  await page.route("**/tags", (route) =>
-    route.fulfill({
-      json: [
-        { id: "t1", name: "旅", color: null, theme: null, memoIds: [memoId] },
-        { id: "t2", name: "仕事", color: null, theme: null, memoIds: [] },
-      ],
-    }),
-  );
   await page.goto("/");
-
-  // 日記を書いて、保存されたidを控える
-  const saved = page.waitForResponse(
-    (res) => res.url().endsWith("/memos") && res.request().method() === "POST",
+  // 白紙のページには、まだ付ける先が無いので「＋」は出ない
+  await expect(page.getByRole("button", { name: "タグを付ける" })).toHaveCount(
+    0,
   );
-  await createMemo(page, "京都", "鴨川を歩いた");
-  memoId = ((await (await saved).json()) as { id: string }).id;
 
-  // タグは開いたときに読むので、開き直す
+  await createMemo(page, "京都", "鴨川を歩いた");
+  await attachByName(page, "旅");
+  await attachByName(page, "散歩");
+  const tags = page.getByRole("list", { name: "タグ" });
+  await expect(tags.getByRole("listitem")).toHaveText(["旅", "散歩"]);
+
+  // サーバに付いているので、開き直しても残る
   await page.reload();
   await openList(page);
   const drawer = page.getByRole("dialog", { name: "メモ一覧" });
-
-  // 引き出しの上には、作ったタグが全部並ぶ
   await expect(
     drawer.getByRole("list", { name: "タグ" }).getByRole("listitem"),
-  ).toHaveText(["旅", "仕事"]);
-
-  // 一覧から開くと、その日記に付いている旅だけが、タイトルの下に出る
+  ).toHaveText(["旅", "散歩"]);
   await drawer.getByRole("button", { name: "京都", exact: true }).click();
+  await expect(tags.getByRole("listitem")).toHaveText(["旅", "散歩"]);
+});
+
+test("別の日記に同じ名前を打つと、作らずに今あるタグを付ける", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await createMemo(page, "京都", "鴨川を歩いた");
+  await attachByName(page, "旅");
+  await attachByName(page, "散歩");
+
+  await pressNew(page);
+  await createMemo(page, "大阪", "道頓堀で食べた");
+  // 前後に空白があっても、同じ名前として探す
+  await attachByName(page, " 旅 ");
+
+  // タイトルの下には、この日記に付いている旅だけ
   const tags = page.getByRole("list", { name: "タグ" });
   await expect(tags.getByRole("listitem")).toHaveText(["旅"]);
-
-  // 白紙のページには、まだ何も付いていない
-  await pressNew(page);
-  await expect(tags).toHaveCount(0);
+  // 一覧の上は、作ったタグ全部。旅は1つのまま
+  await openList(page);
+  const drawer = page.getByRole("dialog", { name: "メモ一覧" });
+  await expect(
+    drawer.getByRole("list", { name: "タグ" }).getByRole("listitem"),
+  ).toHaveText(["旅", "散歩"]);
 });
