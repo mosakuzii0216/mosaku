@@ -41,7 +41,8 @@ const BUBBLES = Array.from({ length: BUBBLE_COUNT }, (_, k) => {
     wobble: 2 + spread(i, 0.3247179572) * 3,
     wobbleSeconds: 2.2 + spread(i, 0.1010101) * 2,
     seconds,
-    delay: -spread(i, 0.2360679775) * seconds,
+    // 0.2360679775だと、横の0.6180339887とかみ合って、開いた瞬間に斜めの線に並ぶ
+    delay: -spread(i, 0.4142135624) * seconds,
   };
 });
 

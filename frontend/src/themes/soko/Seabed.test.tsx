@@ -109,6 +109,22 @@ describe("Seabed", () => {
     expect(new Set(delays).size).toBeGreaterThan(20);
   });
 
+  it("開いた瞬間に、泡が斜めの線に並ばない", () => {
+    render(<Seabed />);
+    // 横の位置と、のぼる途中のどこにいるか(0が底、1が上の端)
+    const spots = all("soko-bubble").map((el) => ({
+      x: amount(custom(el, "--x"), "%") / 100,
+      y: -delay(el) / seconds(el),
+    }));
+
+    // 線に並ぶと、隣の泡がすぐそばに来る。どの2つも、画面の8%より離しておく
+    spots.forEach((a, i) => {
+      for (const b of spots.slice(i + 1)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.08);
+      }
+    });
+  });
+
   it("泡は画面の幅いっぱいに散って、左右へ流れる幅は3vwまで", () => {
     render(<Seabed />);
 

@@ -19,7 +19,8 @@ const FLAKES = Array.from({ length: FLAKE_COUNT }, (_, k) => {
     sway: 3 + spread(i, 0.3247179572) * 5,
     swaySeconds: 2.8 + spread(i, 0.1010101) * 3,
     seconds,
-    delay: -spread(i, 0.2360679775) * seconds,
+    // 0.2360679775だと、横の0.6180339887とかみ合って、開いた瞬間に斜めの線に並ぶ
+    delay: -spread(i, 0.4142135624) * seconds,
   };
 });
 

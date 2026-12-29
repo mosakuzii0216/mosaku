@@ -66,6 +66,24 @@ describe("Snowfall", () => {
     expect(new Set(delays).size).toBeGreaterThan(30);
   });
 
+  it("開いた瞬間に、粒が斜めの線に並ばない", () => {
+    render(<Snowfall />);
+    // 横の位置と、降る途中のどこにいるか(0が上の端、1が下の端)
+    const spots = flakes().map((el) => ({
+      x: amount(custom(el, "--x"), "%") / 100,
+      y:
+        -amount(el.style.animationDelay, "s") /
+        amount(el.style.animationDuration, "s"),
+    }));
+
+    // 線に並ぶと、隣の粒がすぐそばに来る。どの2粒も、画面の5%より離しておく
+    spots.forEach((a, i) => {
+      for (const b of spots.slice(i + 1)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.05);
+      }
+    });
+  });
+
   it("粒は画面の幅いっぱいに散らばって、左右に流れる幅は4vwまで", () => {
     render(<Snowfall />);
 
