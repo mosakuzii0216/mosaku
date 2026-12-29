@@ -631,6 +631,14 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+/* ブランドの名前。新しいテーマの窓の上に、小さく添える */
+.theme-brand {
+  margin: var(--s4) 0 var(--s2);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
 .fold-toggle {
   font: inherit;
   font-size: inherit;
