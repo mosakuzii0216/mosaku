@@ -12,6 +12,7 @@ export function useMemos(editor: Editor | null) {
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [changes, setChanges] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   const reload = useCallback(async () => {
     const [active, inTrash] = await Promise.all([
@@ -81,15 +82,20 @@ export function useMemos(editor: Editor | null) {
       setEditingId((current) => (current === editingId ? memo.id : current));
       setStatus(editingId ? "更新しました" : "保存しました");
       await reload();
-    } catch (e) {
-      setStatus(`失敗: ${String(e)}`);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+      setStatus("保存できていません。10秒おきに試します");
+      // 送れなかった分を、まだ保存していない書き換えに戻す
+      setChange((n) => n + 1);
     } finally {
       setSaving(false);
     }
   };
 
-  // 書き換えが止まって1.5秒たったら、自動で保存する
-  useAutoSave(changes, saving, save);
+  // 書き換えが止まって1.5秒たったら、自動で保存する失敗したあとは10秒待つ
+  const wait = failed ? 10_000 : 1500;
+  useAutoSave(changes, saving, save, wait);
 
   const remove = async (memo: Memo) => {
     setStatus("削除中...");

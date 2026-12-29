@@ -4,6 +4,8 @@ import { API_BASE } from "../apiBase";
 // 保存は、画面を閉じても送り終わるまで続けてもらう。
 // ただし続けてもらえるのは64KB。超えると送れなくなるので、そのときは普通に送る
 const keepalive = (body: string) => new Blob([body]).size <= 64 * 1024;
+// 返事が来ないまま待ち続けないように、20秒たったら失敗にする
+const timeout = () => AbortSignal.timeout(20_000);
 
 export const apiMemoRepository: MemoRepository = {
   async create(input) {
@@ -14,6 +16,7 @@ export const apiMemoRepository: MemoRepository = {
       credentials: "include",
       body,
       keepalive: keepalive(body),
+      signal: timeout(),
     });
     if (!res.ok) throw new Error(`create failed: ${res.status}`);
     return res.json() as Promise<Memo>;
@@ -27,6 +30,7 @@ export const apiMemoRepository: MemoRepository = {
       credentials: "include",
       body,
       keepalive: keepalive(body),
+      signal: timeout(),
     });
     if (!res.ok) throw new Error(`update failed: ${res.status}`);
     return res.json() as Promise<Memo>;
@@ -43,6 +47,7 @@ export const apiMemoRepository: MemoRepository = {
   async findAll() {
     const res = await fetch(`${API_BASE}/memos`, {
       credentials: "include",
+      signal: timeout(),
     });
     if (!res.ok) throw new Error(`findAll failed: ${res.status}`);
     return res.json() as Promise<Memo[]>;
@@ -51,6 +56,7 @@ export const apiMemoRepository: MemoRepository = {
   async findTrashed() {
     const res = await fetch(`${API_BASE}/memos/trash`, {
       credentials: "include",
+      signal: timeout(),
     });
     if (!res.ok) throw new Error(`findTrashed failed: ${res.status}`);
     return res.json() as Promise<Memo[]>;
