@@ -1,0 +1,31 @@
+/* ほし。大きな星が、書いた分だけ回る。絵は、draw.tsが塗る */
+:root[data-theme="anokoro-hoshi"] {
+  color-scheme: dark;
+
+  --text: #f8e9dd;
+  --text-h: #ffe1b4;
+  --bg: #120b20;
+  --border: rgba(255, 225, 180, 0.3);
+  --code-bg: #201537;
+  --accent: #ff9dbb;
+  --accent-bg: rgba(255, 157, 187, 0.14);
+  --accent-border: rgba(255, 157, 187, 0.5);
+}
+
+/* 設定に並ぶ窓。輪のある星と、小さな月 */
+.theme-switch [data-theme="anokoro-hoshi"] {
+  color: #f8e9dd;
+  background:
+    linear-gradient(#ffe1b4, #ffe1b4) calc(100% - 14px) 30px / 60px 3px
+      no-repeat,
+    radial-gradient(
+      circle at calc(100% - 44px) 32px,
+      #e2668f 9px,
+      #4a2c80 9.5px 17px,
+      transparent 17.5px
+    ),
+    linear-gradient(#ffe1b4, #ffe1b4) calc(100% - 78px) 12px / 5px 5px no-repeat,
+    linear-gradient(#e2668f, #e2668f) calc(100% - 14px) 50px / 3px 3px no-repeat,
+    #120b20;
+  background-origin: border-box;
+}
