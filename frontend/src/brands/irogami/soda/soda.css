@@ -1,0 +1,35 @@
+/* クリームソーダ。緑の波が、下から1枚ずつ重なる。形は、art.tsxに並べる */
+:root[data-theme="irogami-soda"] {
+  color-scheme: dark;
+
+  --text: #eafaf0;
+  --text-h: #fffdf0;
+  --bg: #0b2b27;
+  --border: rgba(234, 250, 240, 0.24);
+  --code-bg: #164a41;
+  --accent: #ffd84f;
+  --accent-bg: rgba(255, 216, 79, 0.14);
+  --accent-border: rgba(255, 216, 79, 0.5);
+
+  --paper-ink: #0b2b27;
+  --paper-1: #ff5f6d;
+  --paper-2: #ffd84f;
+  --paper-3: #5fe0b0;
+  --paper-4: #1c9c7c;
+  --paper-5: #126653;
+  --paper-6: #fff6e2;
+  --paper-7: #c2f7cf;
+  --paper-8: #ff9d8a;
+}
+
+/* 設定に並ぶ窓。緑の波に、アイスとさくらんぼ */
+.theme-switch [data-theme="irogami-soda"] {
+  color: #fffdf0;
+  background:
+    radial-gradient(circle at 80% 14px, #ff5f6d 6px, transparent 6.5px),
+    radial-gradient(ellipse at 20% 78px, #1c9c7c 34px, transparent 34.5px),
+    radial-gradient(ellipse at 90% 82px, #5fe0b0 38px, transparent 38.5px),
+    radial-gradient(circle at 80% 36px, #fff6e2 18px, transparent 18.5px),
+    linear-gradient(transparent 44px, #126653 44px), #0b2b27;
+  background-origin: border-box;
+}
