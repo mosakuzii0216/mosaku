@@ -209,7 +209,6 @@
   cursor: pointer;
 }
 
-.tag-add:hover,
 .tag-add[aria-expanded="true"] {
   color: var(--accent);
   border-color: var(--accent-border);
@@ -268,8 +267,80 @@
   cursor: pointer;
 }
 
+/* マウスのある画面だけ、乗せたら色を変える。指で押す端末では、押したあとも色が残ってしまうから */
+@media (hover: hover) {
+  .tag-add:hover {
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  .tag-choices button:hover {
+    background: var(--accent-bg);
+  }
+}
+
+/* 窓の中の小見出し。ヘッダーのメニューの小見出し(.menu-label)と同じ */
+.tag-panel-label {
+  margin-bottom: var(--s1);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+/* 作ったタグの並び。多いときは、窓の中だけ送る */
+.tag-choices {
+  display: grid;
+  gap: 2px;
+  max-height: 216px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.tag-choices button {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: 6px var(--s2);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--text-h);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* 印は、付いているタグにだけ見せる。付いていなくても場所は取って、名前の頭をそろえる */
+.tag-choices svg {
+  flex-shrink: 0;
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.tag-choices [aria-pressed="true"] svg {
+  visibility: visible;
+}
+
+/* まだタグを1つも作っていなければ、小見出しも並びも出さない */
+.tag-panel:has(.tag-choices:empty) :is(.tag-panel-label, .tag-choices) {
+  display: none;
+}
+
+/* 並びと、新しいタグの欄のあいだに線を引く */
+.tag-choices:not(:empty) + .tag-new {
+  margin-top: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+}
+
 /* 指で押す端末では、窓の中を大きくする。打つ欄は16px(小さいとスマホが拡大する) */
 @media (pointer: coarse) {
+  .tag-choices button,
   .tag-new input,
   .tag-new button {
     min-height: 40px;

@@ -84,7 +84,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
   // 書いている間は、周りを薄くする
   const writing = useWriting();
   const letter = useTodayLetter();
-  const { tags, attachByName } = useTags();
+  const { tags, attach, detach, attachByName } = useTags();
 
   // 開いているメモを書いた日。新しく書くなら今日。例：2026年10月12日(月)
   const editing = m.memos.find((memo) => memo.id === m.editingId);
@@ -180,6 +180,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
                 <TagPicker
                   tags={tags}
                   memoId={m.editingId}
+                  onAttach={attach}
+                  onDetach={detach}
                   onAttachByName={attachByName}
                 />
               )
