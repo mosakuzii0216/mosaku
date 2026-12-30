@@ -225,13 +225,18 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
       >
         {/* 作ったタグを全部、一覧の上に並べる */}
         <TagList tags={tags} />
-        <MemoList
-          memos={m.memos}
-          editingId={m.editingId}
-          onOpen={openMemo}
-          onRemove={m.remove}
-          onTogglePin={m.togglePin}
-        />
+        {/* まだ読めていないだけなのに、「日記が無い」と見せない */}
+        {m.isLoaded ? (
+          <MemoList
+            memos={m.memos}
+            editingId={m.editingId}
+            onOpen={openMemo}
+            onRemove={m.remove}
+            onTogglePin={m.togglePin}
+          />
+        ) : (
+          <p className="empty">日記を読み込んでいます</p>
+        )}
         <div className="drawer-foot">
           {/* 未登録のうちは、メモがこの端末にしか無いことを伝える */}
           {!me.hasPasskey && !me.hasGoogle && (

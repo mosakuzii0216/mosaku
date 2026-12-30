@@ -1,37 +1,27 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { EditorState } from "@tiptap/pm/state";
 import { apiMemoRepository } from "./apiMemoRepository";
 import type { Memo } from "./types";
 import { useAutoSave } from "./useAutoSave";
+import { useMemoList } from "./useMemoList";
 
 const LEAVE_MESSAGE =
   "まだ保存できていません。このまま移ると、書いた分は消えます。移りますか？";
+const LOAD_FAILED = "日記を読み込めていません。10秒おきに試します";
 
 export function useMemos(editor: Editor | null) {
-  const [memos, setMemos] = useState<Memo[]>([]);
-  const [trashed, setTrashed] = useState<Memo[]>([]);
+  const { memos, trashed, isLoaded, reload } = useMemoList();
   const [title, setTitle] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // 開いている日記。最後にサーバで見たときの中身のまま持っておく。白紙ならnull
+  const [opened, setOpened] = useState<Memo | null>(null);
+  const editingId = opened ? opened.id : null;
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [changes, setChanges] = useState(0);
   const [failed, setFailed] = useState(false);
   // 別の日記へ移るところなら入る。書いた分が全部保存されたら、doneを呼ぶ
   const [leaving, setLeaving] = useState<{ done: () => void } | null>(null);
-
-  const reload = useCallback(async () => {
-    const [active, inTrash] = await Promise.all([
-      apiMemoRepository.findAll(),
-      apiMemoRepository.findTrashed(),
-    ]);
-    setMemos(active);
-    setTrashed(inTrash);
-  }, []);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
 
   // 本文を書き換えるたびに数える
   useEffect(() => {
@@ -53,7 +43,7 @@ export function useMemos(editor: Editor | null) {
   const show = (memo: Memo | null) => {
     setChanges(0);
     setFailed(false);
-    setEditingId(memo ? memo.id : null);
+    setOpened(memo);
     setTitle(memo ? memo.title : "");
     const content = memo ? (memo.content as never) : "<p></p>";
     editor?.commands.setContent(content, { emitUpdate: false });
@@ -86,11 +76,67 @@ export function useMemos(editor: Editor | null) {
     if (memo.id !== editingId) await moveTo(memo);
   };
 
+  // 読み直した一覧に、開いている日記の新しい中身があれば、差し替える
+  // beforeは、読み直しを始めたときに開いていた日記
+  const catchUp = useEffectEvent((active: Memo[], before: Memo | null) => {
+    // 読んでいるあいだに保存したり、別の日記へ移ったりしていたら、届いた一覧の方が古い
+    if (!editor || !opened || opened !== before) return;
+    // 書きかけがあれば、差し替えない
+    if (changes > 0 || saving) return;
+    const latest = active.find((memo) => memo.id === opened.id);
+    if (latest?.updatedAt === opened.updatedAt) return;
+    // 差し替えるとカーソルが頭に戻るので、本文を触っていた人は、終わりから書けるようにする
+    const wasWriting = editor.isFocused;
+    show(latest ?? null);
+    if (wasWriting) editor.commands.focus("end");
+    setStatus(
+      latest
+        ? "ほかの画面で書いた分を読み込みました"
+        : "開いていた日記は、ほかの画面でゴミ箱に入りました",
+    );
+  });
+
+  const refresh = useEffectEvent(async () => {
+    try {
+      catchUp(await reload(), opened);
+      setStatus((now) => (now === LOAD_FAILED ? "" : now));
+    } catch {
+      // 一度読めていれば、今ある一覧のまま使える
+      if (!isLoaded) setStatus(LOAD_FAILED);
+    }
+  });
+
+  // 開いたら読み込む。つながらなければ、読めるまで10秒おきに試す
+  useEffect(() => {
+    if (isLoaded) return;
+    void refresh();
+    const timer = setInterval(() => void refresh(), 10_000);
+    return () => clearInterval(timer);
+  }, [isLoaded]);
+
+  // ほかのアプリやタブから戻ってきたら、読み直す
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const comeBack = () => {
+      if (document.visibilityState !== "visible") return;
+      // タブを替えると、2つの合図が続けて来る。まとめて1回にする
+      clearTimeout(timer);
+      timer = setTimeout(() => void refresh(), 100);
+    };
+    document.addEventListener("visibilitychange", comeBack);
+    window.addEventListener("focus", comeBack);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", comeBack);
+      window.removeEventListener("focus", comeBack);
+    };
+  }, []);
+
   const save = async () => {
     // 保存中にもう一度呼ばれても無視する(連打で新規作成が2回走るのを防ぐ)
     if (!editor || saving) return;
     // 何も書いていない新しいメモは作らない
-    if (!editingId && title.trim() === "" && editor.isEmpty) {
+    if (!opened && title.trim() === "" && editor.isEmpty) {
       setChanges(0);
       return;
     }
@@ -100,12 +146,12 @@ export function useMemos(editor: Editor | null) {
     setChanges(0);
     try {
       const input = { title, content: editor.getJSON() };
-      const memo = editingId
-        ? await apiMemoRepository.update(editingId, input)
+      const memo = opened
+        ? await apiMemoRepository.update(opened.id, input)
         : await apiMemoRepository.create(input);
       // 保存の間に別のメモを開いていたら、そちらのままにする
-      setEditingId((current) => (current === editingId ? memo.id : current));
-      setStatus(editingId ? "更新しました" : "保存しました");
+      setOpened((current) => (current === opened ? memo : current));
+      setStatus(opened ? "更新しました" : "保存しました");
       await reload();
       setFailed(false);
     } catch {
@@ -181,12 +227,12 @@ export function useMemos(editor: Editor | null) {
   return {
     memos,
     trashed,
+    isLoaded,
     title,
     changeTitle,
     editingId,
     status,
     saving,
-    reload,
     startNew,
     open,
     save,
