@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
 import { fingerprint } from "./fingerprint";
 
 const text = (value: string, marks?: { type: string }[]) => ({
@@ -35,6 +37,19 @@ describe("fingerprint", () => {
     };
 
     expect(fingerprint(stored)).toBe(fingerprint(sent));
+  });
+
+  // エディタが返す中身には、文字に変えられない特別なオブジェクト(attrs)が混ざる
+  it("エディタで書いた見出し・リスト・リンクでも、DBに入れたあとと同じ", () => {
+    const editor = new Editor({
+      extensions: [StarterKit],
+      content:
+        '<h2>見出し</h2><ol start="3"><li>3つめ</li></ol><p><a href="https://example.com">リンク</a></p>',
+    });
+    const sent = { title: "日記", content: editor.getJSON() };
+    const stored = JSON.parse(JSON.stringify(sent)) as typeof sent;
+
+    expect(fingerprint(sent)).toBe(fingerprint(stored));
   });
 
   it.each([

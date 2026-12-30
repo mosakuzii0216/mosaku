@@ -7,7 +7,10 @@ export function fingerprint({ title, content }: Written): string {
   // DBに入れるとキーの並びが変わるので、並べ直してから文字にする
   const text = JSON.stringify([title, content], (_key, value: unknown) =>
     value !== null && typeof value === "object" && !Array.isArray(value)
-      ? Object.fromEntries(Object.entries(value).sort())
+      ? Object.fromEntries(
+          // キーだけでくらべる。中身まで文字に変えようとすると、変えられないものがあって止まる
+          Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)),
+        )
       : value,
   );
   // FNV-1a。1字ずつ混ぜて、1つの数にまとめる。昔からよく使われている計算
