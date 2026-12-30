@@ -55,6 +55,26 @@ describe("useTags", () => {
     expect(result.current.tags).toEqual(after);
   });
 
+  it("外したら、作ったタグを聞き直す", async () => {
+    const after: Tag[] = [{ ...tags[0], memoIds: [] }, tags[1]];
+    const fetchMock = vi
+      .fn()
+      // 開いたとき・外す(DELETE)・聞き直す、の順に返す
+      .mockResolvedValueOnce(new Response(JSON.stringify(tags)))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(after)));
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useTags());
+    await waitFor(() => expect(result.current.tags).toEqual(tags));
+
+    await act(() => result.current.detach("t1", "m1"));
+
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(url).toMatch(/\/tags\/t1\/memos\/m1$/);
+    expect(init.method).toBe("DELETE");
+    expect(result.current.tags).toEqual(after);
+  });
+
   it("名前で付ける。無い名前なら、作ってから付ける", async () => {
     const made = { id: "t3", name: "読んだ本", color: null, theme: null };
     const after: Tag[] = [...tags, { ...made, memoIds: ["m1"] }];

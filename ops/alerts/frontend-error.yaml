@@ -1,0 +1,25 @@
+# 使っている人の画面でエラーが起きたら、Slackに知らせる
+# backendが画面からの知らせを受け取ると出す1行のログ(client-error.controller.ts)を拾う
+displayName: 画面でエラーが起きた
+documentation:
+  subject: 画面でエラーが起きた
+  mimeType: text/markdown
+  content: |
+    ${log.extracted_label.message}
+conditions:
+  - displayName: backendのログに、画面のエラー
+    conditionMatchedLog:
+      filter: |
+        resource.type="cloud_run_revision"
+        resource.labels.service_name="mosaku-backend"
+        textPayload:"画面でエラー「"
+      # 「」の中のエラーだけを取り出して、上のcontentに入れる。エラーが違えば、別々に知らせる
+      labelExtractors:
+        message: REGEXP_EXTRACT(textPayload, "画面でエラー「(.*)」")
+combiner: OR
+alertStrategy:
+  notificationRateLimit:
+    period: 300s
+  autoClose: 1800s
+notificationChannels:
+  - projects/igneous-core-480923-j0/notificationChannels/3190757015484648737

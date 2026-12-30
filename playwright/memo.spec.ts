@@ -58,3 +58,20 @@ test("はじめて一覧を開くと、並ぶ場所と登録の案内が出る",
   await expect(page.getByText("書いたメモは、ここに並びます")).toBeVisible();
   await expect(page.getByText(/「設定」から登録すると/)).toBeVisible();
 });
+
+test("見出し・リスト・リンクのある日記も、続けて保存できる", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await createMemo(page, `形のある日記 ${Date.now()}`, "## 朝");
+
+  for (const text of ["1. 散歩", "https://example.com を読む"]) {
+    const saving = page.waitForResponse(
+      (response) => response.request().method() === "PATCH",
+    );
+    await page.keyboard.press("Enter");
+    await page.keyboard.type(text);
+    expect((await saving).status()).toBe(200);
+  }
+  await expect(page.getByText("更新しました")).toBeVisible();
+});
