@@ -17,6 +17,8 @@ type Props = {
   onQueryChange: (q: string) => void;
   onThemeChange: (theme: Theme) => void;
   onLogout: () => void;
+  // 日記がまだ無ければundefined
+  onDownload?: () => void;
   onOpenList: () => void;
   onOpenInvite: () => void;
   isAiOpen: boolean;
@@ -32,6 +34,7 @@ export function AppHeader({
   onQueryChange,
   onThemeChange,
   onLogout,
+  onDownload,
   onOpenList,
   onOpenInvite,
   isAiOpen,
@@ -107,6 +110,14 @@ export function AppHeader({
             招待する
           </button>
         )}
+        <p className="menu-label">手元に残す</p>
+        <button
+          className="ghost-button download-button"
+          onClick={onDownload}
+          disabled={!onDownload}
+        >
+          日記を全部ダウンロード
+        </button>
         <p className="menu-label">目安箱</p>
         <FeedbackForm onSend={sendFeedback} />
         {/* 匿名のまま押すとメモに二度と戻れないので、登録済みのときだけ出す */}

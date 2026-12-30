@@ -65,3 +65,44 @@ test("別の日記に同じ名前を打つと、作らずに今あるタグを�
     drawer.getByRole("list", { name: "タグ" }).getByRole("listitem"),
   ).toHaveText(["旅", "散歩"]);
 });
+
+test("窓に並んだタグを押すと外れて、もう一度押すと付く。Escでも外を押しても閉じる", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await createMemo(page, "京都", "鴨川を歩いた");
+  await attachByName(page, "旅");
+  await attachByName(page, "散歩");
+  const tags = page.getByRole("list", { name: "タグ" });
+  const walk = page.getByRole("button", { name: "散歩", exact: true });
+
+  // 付いている散歩を押すと外れる
+  await expect(walk).toHaveAttribute("aria-pressed", "true");
+  await walk.click();
+  await expect(tags.getByRole("listitem")).toHaveText(["旅"]);
+  await expect(walk).toHaveAttribute("aria-pressed", "false");
+
+  // Escで閉じる
+  await page.keyboard.press("Escape");
+  const input = page.getByRole("textbox", { name: "新しいタグの名前" });
+  await expect(input).toHaveCount(0);
+
+  // 外したのもサーバに残っている。散歩は消えずに、一覧の上に並んだまま
+  await page.reload();
+  await openList(page);
+  const drawer = page.getByRole("dialog", { name: "メモ一覧" });
+  await expect(
+    drawer.getByRole("list", { name: "タグ" }).getByRole("listitem"),
+  ).toHaveText(["旅", "散歩"]);
+  await drawer.getByRole("button", { name: "京都", exact: true }).click();
+  await expect(tags.getByRole("listitem")).toHaveText(["旅"]);
+
+  // もう一度押すと付く
+  await page.getByRole("button", { name: "タグを付ける" }).click();
+  await walk.click();
+  await expect(tags.getByRole("listitem")).toHaveText(["旅", "散歩"]);
+
+  // 窓の外(タイトル)を押すと閉じる
+  await page.getByPlaceholder("タイトル").click();
+  await expect(input).toHaveCount(0);
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { attachTag, createTag, fetchTags, type Tag } from "./tagApi";
+import { attachTag, createTag, detachTag, fetchTags, type Tag } from "./tagApi";
 
 const tags: Tag[] = [
   { id: "t1", name: "旅", color: null, theme: "mori", memoIds: ["m1"] },
@@ -89,5 +89,31 @@ describe("attachTag", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(res));
 
     await expect(attachTag("t1", "m9")).rejects.toThrow("404");
+  });
+});
+
+describe("detachTag", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("タグのidと日記のidを道に入れて、DELETEで送る", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await detachTag("t1", "m1");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/tags\/t1\/memos\/m1$/);
+    expect(init.method).toBe("DELETE");
+    expect(init.credentials).toBe("include");
+  });
+
+  it("サーバが404を返したら、投げる", async () => {
+    const res = new Response(null, { status: 404 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(res));
+
+    await expect(detachTag("t1", "m9")).rejects.toThrow("404");
   });
 });
