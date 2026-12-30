@@ -68,7 +68,6 @@ export default function App({
   const [theme, setTheme] = useTheme();
   // 本文の奥で動くもの(星・光の粒・灯台など)。動きの無いテーマはnull
   const { Motion } = themeOf(theme);
-  const { query, setQuery, results, isSearching } = useSearch();
   const [isListOpen, setIsListOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -91,6 +90,7 @@ export default function App({
   });
 
   const m = useMemos(editor, setNotice, draft);
+  const { query, setQuery, results, isSearching } = useSearch(m.memos);
   const trash = useTrash(m.trashed);
   const me = useMe();
   const ai = useAi();
@@ -226,7 +226,7 @@ export default function App({
         </div>
 
         {/* 検索結果は紙の場所に出す。普段の一覧は引き出しの中 */}
-        {isSearching && (
+        {isSearching && m.isLoaded && (
           <MemoSection
             results={results}
             query={query}
@@ -234,6 +234,10 @@ export default function App({
             onOpen={openMemo}
             onRemove={m.remove}
           />
+        )}
+        {/* まだ読めていないだけなのに、「見つかりませんでした」と見せない */}
+        {isSearching && !m.isLoaded && (
+          <p className="empty">日記を読み込んでいます</p>
         )}
       </div>
 

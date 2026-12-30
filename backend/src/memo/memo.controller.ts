@@ -33,6 +33,8 @@ export class MemoController {
     return this.memoService.findTrashed(user.id);
   }
 
+  // 今の画面は、手元の一覧から探すので使わない。前の画面を開いたままの人のために残してある
+  // 2027年の1月の終わりになったら、serviceのsearchとテストごと消す
   @Get('search')
   search(@CurrentUser() user: { id: string }, @Query('q') q?: string) {
     return this.memoService.search(user.id, q ?? '');
