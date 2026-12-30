@@ -135,6 +135,29 @@ describe('Memo (e2e)', () => {
       .expect(400);
   });
 
+  it('POST /memos は、同じidの日記がもう一度届いても2つ作らない', async () => {
+    const agent = request.agent(app.getHttpServer());
+    const memo = {
+      id: 'e5a1b1de-9d0c-4b52-8a54-6a3c1f0c9f11',
+      title: '返事だけ届かなかった日記',
+      content: { type: 'doc', content: [] },
+    };
+    await agent.post('/memos').send(memo).expect(201);
+
+    const res = await agent.post('/memos').send(memo).expect(409);
+
+    expect(res.body.memo).toMatchObject(memo);
+    const { body: memos } = await agent.get('/memos').expect(200);
+    expect(memos).toHaveLength(1);
+  });
+
+  it('POST /memos は、idがUUIDでなければ400で断る', async () => {
+    await request(app.getHttpServer())
+      .post('/memos')
+      .send({ id: 'a', title: '日記', content: { type: 'doc', content: [] } })
+      .expect(400);
+  });
+
   describe('ほかの画面が先に書き換えていたとき', () => {
     const content = { type: 'doc', content: [] };
 

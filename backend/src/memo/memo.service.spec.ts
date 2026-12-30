@@ -93,6 +93,43 @@ describe('MemoService', () => {
     expect(saved.title).toBe('他人のメモ');
   });
 
+  describe('画面が先にidを決めて送ってきたとき', () => {
+    const id = 'e5a1b1de-9d0c-4b52-8a54-6a3c1f0c9f11';
+    const send = (userId: string, title: string) =>
+      service.create({
+        id,
+        title,
+        content: { type: 'doc', content: [] },
+        userId,
+      });
+
+    it('create()は、そのidで日記を作る', async () => {
+      await expect(send('user-1', '日記')).resolves.toMatchObject({ id });
+    });
+
+    it('create()は、同じ日記がもう一度届いても2つ作らず、今の中身を付けて断る', async () => {
+      await send('user-1', '日記');
+
+      await expect(send('user-1', '日記の続き')).rejects.toMatchObject({
+        response: { memo: { id, title: '日記' } },
+      });
+      await expect(prisma.memo.count()).resolves.toBe(1);
+    });
+
+    it('create()は、ゴミ箱に入っていたら404で断る', async () => {
+      await send('user-1', '日記');
+      await service.remove('user-1', id);
+
+      await expect(send('user-1', '日記')).rejects.toThrow(NotFoundException);
+    });
+
+    it('create()は、他人の日記と同じidなら、中身を見せずに404で断る', async () => {
+      await send('user-2', '他人の日記');
+
+      await expect(send('user-1', '日記')).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('ほかの画面が先に書き換えていたとき', () => {
     const text = (value: string) => ({
       type: 'doc',

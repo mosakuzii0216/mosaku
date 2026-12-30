@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { SaveError, apiMemoRepository } from "./apiMemoRepository";
 
-const input = { title: "タイトル", content: {} };
+const input = { id: "a", title: "タイトル", content: {} };
 const update = { ...input, basedOn: "2026-12-30T00:00:00.000Z" };
 
 afterEach(() => {
@@ -63,7 +63,7 @@ describe("保存を断られたとき", () => {
   it("サーバが受け取れない長さなら、送らずに断る", async () => {
     const fetch = vi.fn(async () => Response.json({ id: "a" }));
     vi.stubGlobal("fetch", fetch);
-    const long = { title: "", content: "あ".repeat(350_000) };
+    const long = { ...input, content: "あ".repeat(350_000) };
 
     await expect(apiMemoRepository.create(long)).rejects.toMatchObject({
       status: 413,

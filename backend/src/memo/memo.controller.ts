@@ -12,14 +12,14 @@ import {
 } from '@nestjs/common';
 import { MemoService } from './memo.service';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { SaveMemoDto, UpdateMemoDto } from './memo.dto';
+import { CreateMemoDto, UpdateMemoDto } from './memo.dto';
 
 @Controller('memos')
 export class MemoController {
   constructor(private readonly memoService: MemoService) {}
 
   @Post()
-  create(@CurrentUser() user: { id: string }, @Body() body: SaveMemoDto) {
+  create(@CurrentUser() user: { id: string }, @Body() body: CreateMemoDto) {
     return this.memoService.create({ ...body, userId: user.id });
   }
 

@@ -3,10 +3,11 @@ import { act, renderHook } from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { SaveError, apiMemoRepository } from "./apiMemoRepository";
+import { fingerprint } from "./fingerprint";
 import type { Memo } from "./types";
 import { useMemos } from "./useMemos";
 
-type Input = { title: string; content: unknown };
+type Input = { id?: string; title: string; content: unknown };
 type Update = Input & { basedOn: string };
 
 // サーバの代わり。電波を切る(online)・返事を遅らせる(delay)を、テストから変える
@@ -45,9 +46,12 @@ vi.mock("./apiMemoRepository", async (importOriginal) => {
   return {
     SaveError,
     apiMemoRepository: {
+      // 本物と同じで、同じidの日記がもうあれば、今の中身を付けて409
       async create(input: Input) {
         await send();
-        const memo = memoOf(`new${server.memos.length}`, "", input);
+        const old = server.memos.find((m) => m.id === input.id);
+        if (old) throw new SaveError(409, old);
+        const memo = { ...memoOf("", "", input), updatedAt: now() };
         server.memos = [memo, ...server.memos];
         return answer(memo);
       },
@@ -137,7 +141,11 @@ async function openA() {
   };
 }
 
+// 端末に残っている書きかけ
+const drafts = () => Object.values({ ...localStorage }).join();
+
 beforeEach(() => {
+  localStorage.clear();
   vi.useFakeTimers();
   server.memos = [memoOf("a", "Aの本文"), memoOf("b", "Bの本文")];
   server.online = true;
@@ -694,5 +702,182 @@ describe("日記が長すぎるとき", () => {
     write("短くした。");
     await pass(10_000);
     expect(hook.current.status).toBe("更新しました");
+  });
+});
+
+describe("新しい日記の返事だけ届かなかったとき", () => {
+  it("送り直しても、同じ日記が2つにならない", async () => {
+    const { write, pressNew, hook, onNotice } = await openA();
+    await pressNew();
+    server.loseReply = true;
+    write("はじめて書いた。");
+    await pass(1_500);
+    expect(server.memos).toHaveLength(3);
+
+    server.loseReply = false;
+    write("続き。");
+    await pass(15_000);
+
+    expect(server.memos).toHaveLength(3);
+    expect(saved()).toContain("続き。はじめて書いた。");
+    expect(hook.current.status).toBe("更新しました");
+    expect(onNotice).not.toHaveBeenCalled();
+  });
+});
+
+describe("書きかけを端末にも残す", () => {
+  it("書いたらすぐ残して、保存できたら消す", async () => {
+    const { write } = await openA();
+    expect(drafts()).toBe("");
+
+    server.online = false;
+    write("電波が無い所で書いた。");
+    expect(drafts()).toContain("電波が無い所で書いた。");
+    await pass(30_000);
+    write("続き。");
+    expect(drafts()).toContain("続き。電波が無い所で書いた。");
+
+    server.online = true;
+    await pass(10_000);
+    expect(drafts()).toBe("");
+  });
+
+  it("保存しているあいだも残しておく", async () => {
+    const { write } = await openA();
+    server.delay = 3_000;
+    write("書いた分。");
+    await pass(2_000);
+    expect(drafts()).toContain("書いた分。");
+
+    await pass(3_000);
+    expect(drafts()).toBe("");
+  });
+
+  it("タイトルを書き換えただけでも残す", async () => {
+    const { hook } = await openA();
+    act(() => hook.current.changeTitle("新しいタイトル"));
+
+    expect(drafts()).toContain("新しいタイトル");
+  });
+
+  it("白紙に書いて消しただけなら残さない", async () => {
+    const { write, editor, pressNew } = await openA();
+    await pressNew();
+    write("あ");
+    act(() => void editor.commands.clearContent(true));
+
+    expect(drafts()).toBe("");
+  });
+
+  it("書いた分を諦めて別の日記へ移ったら、残さない", async () => {
+    const { write, pressB, editor } = await openA();
+    vi.stubGlobal("confirm", () => true);
+    server.online = false;
+    write("諦めた分。");
+    await pressB();
+    await pass(200);
+
+    expect(editor.getText()).toBe("Bの本文");
+    expect(drafts()).toBe("");
+  });
+
+  it("書きかけの日記をゴミ箱に入れたら、残さない", async () => {
+    const { write, press, hook } = await openA();
+    write("書きかけ。");
+    await press(() => hook.current.remove(hook.current.memos[0]));
+
+    expect(drafts()).toBe("");
+  });
+
+  it("別の日記に分けたら、分けた先だけを残す", async () => {
+    const { write } = await openA();
+    writeElsewhere("a", "スマホで書いた");
+    write("PCで書いた。");
+    await pass(1_600);
+
+    expect(Object.keys(localStorage)).toHaveLength(1);
+    expect(localStorage.getItem("mosaku-draft-a")).toBeNull();
+    await pass(1_500);
+    expect(drafts()).toBe("");
+  });
+});
+
+describe("前に保存できないまま閉じた日記から始める", () => {
+  const content = (text: string) => memoOf("", text).content;
+
+  async function openWith(draft: Parameters<typeof useMemos>[2]) {
+    const editor = new Editor({
+      extensions: [StarterKit],
+      content: draft!.content as never,
+    });
+    const onNotice = vi.fn();
+    const { result: hook } = renderHook(() =>
+      useMemos(editor, onNotice, draft),
+    );
+    await pass(0);
+    return { editor, hook, onNotice };
+  }
+
+  it("前からある日記なら、続きとして保存する", async () => {
+    const [{ id, updatedAt }] = server.memos;
+    const { hook } = await openWith({
+      opened: { id, updatedAt, known: [] },
+      title: "a",
+      content: content("Aの本文と、閉じる前に書いた分"),
+    });
+    expect(hook.current.title).toBe("a");
+    expect(hook.current.editingId).toBe("a");
+    await pass(1_500);
+
+    expect(server.memos).toHaveLength(2);
+    expect(saved()).toContain("閉じる前に書いた分");
+    expect(drafts()).toBe("");
+  });
+
+  it("まだサーバに無い日記なら、新しい日記として保存する", async () => {
+    const { hook } = await openWith({
+      opened: { id: "c", updatedAt: null, known: [] },
+      title: "",
+      content: content("はじめて書いた"),
+    });
+    expect(hook.current.editingId).toBeNull();
+    await pass(1_500);
+
+    expect(server.memos.map((memo) => memo.id)).toEqual(["c", "a", "b"]);
+    expect(hook.current.editingId).toBe("c");
+  });
+
+  it("閉じる間際に送った分が遅れて届いていても、2つにならない", async () => {
+    const draft = {
+      opened: { id: "c", updatedAt: null, known: [] },
+      title: "",
+      content: content("閉じる間際に書いた"),
+    };
+    const { onNotice, hook } = await openWith(draft);
+    // 開いたあとで、前の画面が送った分がサーバに届いた
+    server.memos = [memoOf("c", "", draft), ...server.memos];
+    await pass(5_000);
+
+    expect(server.memos).toHaveLength(3);
+    expect(hook.current.status).toBe("更新しました");
+    expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it("ほかの画面で先に書き換えられていたら、分けて残す", async () => {
+    const { onNotice } = await openWith({
+      opened: {
+        id: "a",
+        updatedAt: "2026-12-28T00:00:00Z",
+        known: [fingerprint({ title: "a", content: content("前の本文") })],
+      },
+      title: "a",
+      content: content("閉じる前に書いた分"),
+    });
+    await pass(3_100);
+
+    expect(server.memos).toHaveLength(3);
+    expect(saved()).toContain("Aの本文");
+    expect(saved()).toContain("閉じる前に書いた分");
+    expect(onNotice).toHaveBeenCalledTimes(1);
   });
 });

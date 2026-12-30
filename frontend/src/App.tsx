@@ -12,6 +12,7 @@ import { themeOf } from "./theme";
 import { useSearch } from "./memo/useSearch";
 import { useTrash } from "./memo/useTrash";
 import { useMemos } from "./memo/useMemos";
+import { clearDrafts, type Draft } from "./memo/draft";
 import { useMe } from "./auth/useMe";
 import { logout } from "./auth/meApi";
 import { Notice } from "./Notice";
@@ -41,16 +42,27 @@ import { TagList } from "./tag/TagList";
 import { useTags } from "./tag/useTags";
 import { TagPicker } from "./tag/TagPicker";
 
-type Props = { loginFailed?: boolean; inviteFailure?: string | null };
+type Props = {
+  loginFailed?: boolean;
+  inviteFailure?: string | null;
+  // 前に保存できないまま閉じた日記。あれば、開いたところから続きを書ける
+  draft?: Draft;
+};
 
-export default function App({ loginFailed = false, inviteFailure }: Props) {
-  // Googleから戻ったときの知らせ。ログインの失敗を先に見る
+export default function App({
+  loginFailed = false,
+  inviteFailure,
+  draft,
+}: Props) {
+  // 開いたときの知らせ。ログインの失敗を先に見る
   const [notice, setNotice] = useState(
     loginFailed
       ? "Googleでログインできませんでした。もう一度お試しください。"
       : inviteFailure
         ? inviteMessage(inviteFailure)
-        : "",
+        : draft
+          ? "前に保存できないまま閉じた日記を開きました。このまま保存します。"
+          : "",
   );
   const [theme, setTheme] = useTheme();
   // 本文の奥で動くもの(星・光の粒・灯台など)。動きの無いテーマはnull
@@ -70,14 +82,14 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
       StarterKit,
       Placeholder.configure({ placeholder: "ここに書く" }),
     ],
-    content: "<p></p>",
-    // 開いたら、そのまま本文に書ける
-    autofocus: canFocus,
+    content: draft ? (draft.content as never) : "<p></p>",
+    // 開いたら、そのまま本文に書ける。書きかけがあれば、その終わりから
+    autofocus: canFocus && "end",
     // 書いている行が、画面の下へ沈まないようにする
     editorProps: { handleScrollToSelection: keepAtEye },
   });
 
-  const m = useMemos(editor, setNotice);
+  const m = useMemos(editor, setNotice, draft);
   const trash = useTrash(m.trashed);
   const me = useMe();
   const ai = useAi();
@@ -130,7 +142,11 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
 
   // ログアウトしたら、名札が無い状態から読み直す(新しい匿名ユーザになる)
   const handleLogout = async () => {
+    // 書いた分を保存してから。保存できなければ、消えていいかを聞く
+    await m.startNew();
     await logout();
+    // 次に使う人に見えないように、端末に残した書きかけも消す
+    clearDrafts();
     window.location.reload();
   };
 

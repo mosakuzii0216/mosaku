@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   ConflictException,
   Injectable,
@@ -11,19 +12,26 @@ import { extractText } from './extract-text';
 export class MemoService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // idは、画面が決めて送ってくる。古い画面は送ってこないので、無ければここで付ける
   async create(input: {
+    id?: string;
     title: string;
     content: Prisma.InputJsonValue;
     userId: string;
   }): Promise<Memo> {
-    return this.prisma.memo.create({
+    const { id = randomUUID() } = input;
+    // 同じidの日記がもうあれば、作らない。返事だけが届かないと、同じ日記がもう一度届く
+    const [saved] = await this.prisma.memo.createManyAndReturn({
       data: {
+        id,
         title: input.title,
         content: input.content,
         userId: input.userId,
         contentText: extractText(input.content),
       },
+      skipDuplicates: true,
     });
+    return saved ?? this.refuse(input.userId, id);
   }
 
   async findAll(userId: string): Promise<Memo[]> {
@@ -46,21 +54,24 @@ export class MemoService {
       basedOn?: string;
     },
   ): Promise<Memo> {
-    const mine = { id, userId, trashedAt: null };
     // 確かめるのと書き換えるのを1回で頼む。分けると、間にほかの画面の保存が入る
     const [saved] = await this.prisma.memo.updateManyAndReturn({
-      where: { ...mine, updatedAt: input.basedOn },
+      where: { id, userId, trashedAt: null, updatedAt: input.basedOn },
       data: {
         title: input.title,
         content: input.content,
         contentText: extractText(input.content),
       },
     });
-    if (saved) return saved;
+    return saved ?? this.refuse(userId, id);
+  }
 
-    const memo = await this.prisma.memo.findFirst({ where: mine });
+  // 保存を断る。その人の日記があれば、上書きせずに、今の中身を付けて409で返す
+  private async refuse(userId: string, id: string): Promise<never> {
+    const memo = await this.prisma.memo.findFirst({
+      where: { id, userId, trashedAt: null },
+    });
     if (!memo) throw new NotFoundException();
-    // ほかの画面が先に書き換えていた。上書きせずに、今の中身を付けて断る
     throw new ConflictException({ memo });
   }
 

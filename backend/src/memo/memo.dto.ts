@@ -3,6 +3,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
 } from 'class-validator';
 import type { Prisma } from '../../generated/prisma/client';
@@ -15,6 +16,13 @@ export class SaveMemoDto {
 
   @IsObject()
   content!: Prisma.InputJsonObject;
+}
+
+// 新しい日記は、idも画面が決めて送ってくる。返事だけが届かなくて、もう一度送られてきたときに見分ける
+export class CreateMemoDto extends SaveMemoDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
 }
 
 // 書き換えるときは、どの時点の中身を見て書いたかも受け取る。日記のupdatedAtをそのまま送ってもらう

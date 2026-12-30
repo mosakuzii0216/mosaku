@@ -10,7 +10,8 @@ export type Memo = {
 };
 
 export interface MemoRepository {
-  create(input: { title: string; content: unknown }): Promise<Memo>;
+  // idは画面が決める。もう一度送っても、同じ日記が2つにならない
+  create(input: { id: string; title: string; content: unknown }): Promise<Memo>;
   // basedOnは、見て書いた中身のupdatedAt。サーバがそれより新しければ断られる
   update(
     id: string,
