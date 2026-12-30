@@ -21,6 +21,7 @@ import "./App.css";
 import { Drawer } from "./Drawer";
 import { MemoList } from "./memo/MemoList";
 import { WrittenMap } from "./memo/WrittenMap";
+import { downloadDiaries } from "./memo/diaryFile";
 import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
@@ -176,6 +177,11 @@ export default function App({
           onOpenList={() => setIsListOpen(true)}
           onOpenInvite={() => setIsInviteOpen(true)}
           onLogout={handleLogout}
+          onDownload={
+            m.memos.length > 0
+              ? () => downloadDiaries(m.memos, tags)
+              : undefined
+          }
           isAiOpen={isAiOpen}
           onToggleAi={() => setIsAiOpen((open) => !open)}
         />

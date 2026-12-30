@@ -888,6 +888,11 @@
   margin-bottom: var(--s3);
 }
 
+/* 「日記を全部ダウンロード」も、メニューの横いっぱいに広げる */
+.download-button {
+  width: 100%;
+}
+
 /* 招待モーダルの中身。説明・作るボタン・コードの一覧を縦に並べる */
 .invite-panel {
   display: grid;

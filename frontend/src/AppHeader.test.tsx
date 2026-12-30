@@ -12,6 +12,7 @@ const base = {
   onQueryChange: () => {},
   onThemeChange: () => {},
   onLogout: () => {},
+  onDownload: () => {},
   onOpenList: () => {},
   onOpenInvite: () => {},
   isAiOpen: false,
@@ -141,6 +142,27 @@ describe("AppHeader", () => {
     expect(
       screen.getByRole("link", { name: "プライバシーポリシー" }),
     ).toHaveAttribute("href", "/privacy.html");
+  });
+
+  it("日記を全部ダウンロードを押すと、onDownloadが呼ばれる", async () => {
+    const onDownload = vi.fn();
+    render(<AppHeader {...base} onDownload={onDownload} />);
+    await userEvent.click(screen.getByRole("button", { name: "設定" }));
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "日記を全部ダウンロード" }),
+    );
+
+    expect(onDownload).toHaveBeenCalledTimes(1);
+  });
+
+  it("日記がまだ無ければ、ダウンロードは押せない", async () => {
+    render(<AppHeader {...base} onDownload={undefined} />);
+    await userEvent.click(screen.getByRole("button", { name: "設定" }));
+
+    expect(
+      screen.getByRole("button", { name: "日記を全部ダウンロード" }),
+    ).toBeDisabled();
   });
 
   it("未登録なら、ログアウトは出さない", async () => {
