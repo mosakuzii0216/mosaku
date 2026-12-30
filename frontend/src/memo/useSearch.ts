@@ -1,34 +1,17 @@
-import { useEffect, useState } from "react";
-import { apiMemoRepository } from "./apiMemoRepository";
+import { useState } from "react";
 import type { Memo } from "./types";
 
-export function useSearch() {
+// 日記を探す。もう手元にある一覧から探すので、サーバには聞かない
+// 聞くと、探した言葉がURLに入って、サーバの記録に残ってしまう
+export function useSearch(memos: Memo[]) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Memo[]>([]);
+  const q = query.trim().toLowerCase();
+  const isSearching = q !== "";
 
-  useEffect(() => {
-    const q = query.trim();
-    if (q === "") {
-      setResults([]);
-      return;
-    }
+  const has = (text: string | null) => !!text?.toLowerCase().includes(q);
+  const results = memos
+    .filter((memo) => isSearching && (has(memo.title) || has(memo.contentText)))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
-    // 打つたびに叩かず、300ms止まってから1回だけ投げる
-    const timer = setTimeout(() => {
-      apiMemoRepository
-        .search(q)
-        .then(setResults)
-        .catch(() => setResults([]));
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  return {
-    query,
-    setQuery,
-    results,
-    // 検索中かどうかを、呼ぶ側が query.trim() で判断しなくて済むようにする
-    isSearching: query.trim() !== "",
-  };
+  return { query, setQuery, results, isSearching };
 }

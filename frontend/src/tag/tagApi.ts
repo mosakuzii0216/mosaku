@@ -41,3 +41,12 @@ export async function attachTag(tagId: string, memoId: string): Promise<void> {
   });
   if (!res.ok) throw new Error(`attach failed: ${res.status}`);
 }
+
+// 日記からタグを外す
+export async function detachTag(tagId: string, memoId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/tags/${tagId}/memos/${memoId}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error(`detach failed: ${res.status}`);
+}
