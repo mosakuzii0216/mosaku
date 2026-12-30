@@ -302,3 +302,63 @@ describe("別の日記へ移るとき", () => {
     expect(hook.current.status).toBe("ゴミ箱に移動しました");
   });
 });
+
+// 日記を差し替えた記録が「元に戻す」に残ると、⌘Zで前の日記の本文が戻ってきて、そのまま自動で保存される
+describe("⌘Z(元に戻す)", () => {
+  const undo = (editor: Editor) => act(() => void editor.commands.undo());
+
+  it("開いてすぐ押しても、本文は消えない", async () => {
+    const { editor } = await openA();
+    undo(editor);
+    await pass(3_000);
+
+    expect(editor.getText()).toBe("Aの本文");
+    expect(saved()).toContain("Aの本文");
+  });
+
+  it("別の日記を開いてから押しても、前の日記の本文にならない", async () => {
+    const { editor, write, pressB } = await openA();
+    write("書き足し。");
+    await pass(3_000);
+    await pressB();
+    undo(editor);
+    await pass(3_000);
+
+    expect(editor.getText()).toBe("Bの本文");
+    expect(saved()).toContain("Bの本文");
+  });
+
+  it("前の日記を全部消して書き直していても、押して戻るのは今の日記だけ", async () => {
+    const { editor, pressB } = await openA();
+    act(() => void editor.chain().selectAll().deleteSelection().run());
+    act(() => void editor.commands.insertContent("書き直した"));
+    await pass(3_000);
+    await pressB();
+    for (let i = 0; i < 5; i += 1) undo(editor);
+
+    expect(editor.getText()).toBe("Bの本文");
+  });
+
+  it("新規のあとに押しても、白紙のまま。前の日記の写しはできない", async () => {
+    const { editor, write, pressNew } = await openA();
+    write("書き足し。");
+    await pass(3_000);
+    await pressNew();
+    undo(editor);
+    await pass(3_000);
+
+    expect(editor.getText()).toBe("");
+    expect(server.memos).toHaveLength(2);
+  });
+
+  it("今の日記で書いた分は、戻すのもやり直すのもできる", async () => {
+    const { editor, write, pressB } = await openA();
+    await pressB();
+    write("足した。");
+    undo(editor);
+    expect(editor.getText()).toBe("Bの本文");
+
+    act(() => void editor.commands.redo());
+    expect(editor.getText()).toBe("足した。Bの本文");
+  });
+});

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Editor } from "@tiptap/react";
+import { EditorState } from "@tiptap/pm/state";
 import { apiMemoRepository } from "./apiMemoRepository";
 import type { Memo } from "./types";
 import { useAutoSave } from "./useAutoSave";
@@ -56,6 +57,11 @@ export function useMemos(editor: Editor | null) {
     setTitle(memo ? memo.title : "");
     const content = memo ? (memo.content as never) : "<p></p>";
     editor?.commands.setContent(content, { emitUpdate: false });
+    if (editor) {
+      // ⌘Zで前の日記の本文に戻らないように、「元に戻す」の記録は捨てる
+      const { doc, plugins } = editor.state;
+      editor.view.updateState(EditorState.create({ doc, plugins }));
+    }
     setStatus("");
   };
 
