@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
 import { EditorState } from "@tiptap/pm/state";
-import { apiMemoRepository } from "./apiMemoRepository";
+import { SaveError, apiMemoRepository } from "./apiMemoRepository";
+import { fingerprint, type Written } from "./fingerprint";
 import type { Memo } from "./types";
 import { useAutoSave } from "./useAutoSave";
 import { useMemoList } from "./useMemoList";
@@ -9,13 +10,40 @@ import { useMemoList } from "./useMemoList";
 const LEAVE_MESSAGE =
   "まだ保存できていません。このまま移ると、書いた分は消えます。移りますか？";
 const LOAD_FAILED = "日記を読み込めていません。10秒おきに試します";
+const SAVE_FAILED = "保存できていません。10秒おきに試します";
+const TOO_LONG = "長すぎて保存できません。日記を2つに分けてください";
+const CHANGED_ELSEWHERE =
+  "この日記は、ほかの画面で先に書き換えられていました。ここで書いた分は、別の日記にして残します。";
+const TRASHED_ELSEWHERE =
+  "この日記は、ほかの画面でゴミ箱に入っていました。ここで書いた分は、新しい日記にして残します。";
 
-export function useMemos(editor: Editor | null) {
-  const { memos, trashed, isLoaded, reload } = useMemoList();
+// 開いている日記
+type Opened = {
+  id: string;
+  // 最後に見たときの、サーバのupdatedAt
+  updatedAt: string;
+  // この画面が知っている中身の指紋。最後に見た中身と、送ったけれどまだ返事をもらえていない中身
+  known: string[];
+};
+
+const openedOf = (memo: Memo): Opened => ({
+  id: memo.id,
+  updatedAt: memo.updatedAt,
+  known: [fingerprint(memo)],
+});
+
+// onNoticeは、画面の上に出す知らせ。閉じるまで残る
+export function useMemos(
+  editor: Editor | null,
+  onNotice: (message: string) => void,
+) {
+  const { memos, trashed, isLoaded, reload, put } = useMemoList();
   const [title, setTitle] = useState("");
-  // 開いている日記。最後にサーバで見たときの中身のまま持っておく。白紙ならnull
-  const [opened, setOpened] = useState<Memo | null>(null);
+  // 開いている日記。白紙ならnull
+  const [opened, setOpened] = useState<Opened | null>(null);
   const editingId = opened ? opened.id : null;
+  // 保存の返事が届いたときに、まだ同じ日記を開いているかを見る
+  const latestId = useRef(editingId);
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [changes, setChanges] = useState(0);
@@ -39,11 +67,17 @@ export function useMemos(editor: Editor | null) {
     setChanges((n) => n + 1);
   };
 
+  // どの日記を開いているかだけを替える。画面の中身はそのまま
+  const turnTo = (next: Opened | null) => {
+    latestId.current = next ? next.id : null;
+    setOpened(next);
+  };
+
   // 画面の中身を差し替える。nullなら白紙。差し替えは、書き換えに数えない
   const show = (memo: Memo | null) => {
     setChanges(0);
     setFailed(false);
-    setOpened(memo);
+    turnTo(memo && openedOf(memo));
     setTitle(memo ? memo.title : "");
     const content = memo ? (memo.content as never) : "<p></p>";
     editor?.commands.setContent(content, { emitUpdate: false });
@@ -78,7 +112,7 @@ export function useMemos(editor: Editor | null) {
 
   // 読み直した一覧に、開いている日記の新しい中身があれば、差し替える
   // beforeは、読み直しを始めたときに開いていた日記
-  const catchUp = useEffectEvent((active: Memo[], before: Memo | null) => {
+  const catchUp = useEffectEvent((active: Memo[], before: Opened | null) => {
     // 読んでいるあいだに保存したり、別の日記へ移ったりしていたら、届いた一覧の方が古い
     if (!editor || !opened || opened !== before) return;
     // 書きかけがあれば、差し替えない
@@ -144,27 +178,58 @@ export function useMemos(editor: Editor | null) {
     setStatus("保存中...");
     // ここまでの書き換えは、この保存に入る。保存中に書いた分は、また数える
     setChanges(0);
+    const input = { title, content: editor.getJSON() };
     try {
-      const input = { title, content: editor.getJSON() };
       const memo = opened
-        ? await apiMemoRepository.update(opened.id, input)
+        ? await update(opened, input)
         : await apiMemoRepository.create(input);
-      // 保存の間に別のメモを開いていたら、そちらのままにする
-      setOpened((current) => (current === opened ? memo : current));
+      // 保存のあいだにゴミ箱へ入れていたら、白紙のままにする
+      if (latestId.current !== editingId) return;
+      turnTo(openedOf(memo));
+      put(memo);
       setStatus(opened ? "更新しました" : "保存しました");
-      await reload();
       setFailed(false);
-    } catch {
-      setFailed(true);
-      setStatus("保存できていません。10秒おきに試します");
-      // 移るところなら聞く。「OK」なら、書いた分は諦めて移る
-      if (leaving && window.confirm(LEAVE_MESSAGE)) return;
-      if (leaving) setLeaving(null);
-      // 送れなかった分を、まだ保存していない書き換えに戻す
-      setChanges((n) => n + 1);
+      // 書いた分は、もう保存できている。一覧を読み直せなくても、失敗にしない
+      void reload().catch(() => {});
+    } catch (e) {
+      // 保存のあいだにゴミ箱へ入れた日記は、保存できなくていい
+      if (latestId.current === editingId) refused(e);
     } finally {
       setSaving(false);
     }
+  };
+
+  // 見て書いた中身のupdatedAtを付けて送る
+  const update = (from: Opened, input: Written) => {
+    // 保存は届いて、返事だけが届かないこともある。送る中身を先に覚えておく
+    const known = [...new Set([...from.known, fingerprint(input)])];
+    turnTo({ ...from, known });
+    return apiMemoRepository.update(from.id, {
+      ...input,
+      basedOn: from.updatedAt,
+    });
+  };
+
+  // 保存を断られた。わけに合わせて、次の送り方を決める
+  const refused = (e: unknown) => {
+    const { status = 0, current } = e instanceof SaveError ? e : {};
+    setFailed(false);
+    if (current && opened?.known.includes(fingerprint(current))) {
+      // サーバにあるのは、自分が前に送った中身。返事だけが届いていなかったので、続きから送る
+      turnTo(openedOf(current));
+    } else if (status === 409 || status === 404) {
+      // 上書きすると、ほかの画面で書いた分が消える。ここで書いた分は、新しい日記として送る
+      turnTo(null);
+      onNotice(status === 409 ? CHANGED_ELSEWHERE : TRASHED_ELSEWHERE);
+    } else {
+      setFailed(true);
+      setStatus(status === 413 ? TOO_LONG : SAVE_FAILED);
+      // 移るところなら聞く。「OK」なら、書いた分は諦めて移る
+      if (leaving && window.confirm(LEAVE_MESSAGE)) return;
+      if (leaving) setLeaving(null);
+    }
+    // 送れなかった分を、まだ保存していない書き換えに戻す。前と違う数にすると、また保存を待ち始める
+    setChanges((n) => n + changes + 1);
   };
 
   // 書き換えが止まって1.5秒たったら、自動で保存する。失敗したあとは10秒待つ

@@ -2,24 +2,29 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
-import { apiMemoRepository } from "./apiMemoRepository";
+import { SaveError, apiMemoRepository } from "./apiMemoRepository";
 import type { Memo } from "./types";
 import { useMemos } from "./useMemos";
 
 type Input = { title: string; content: unknown };
+type Update = Input & { basedOn: string };
 
 // サーバの代わり。電波を切る(online)・返事を遅らせる(delay)を、テストから変える
 const server = vi.hoisted(() => ({
   memos: [] as Memo[],
   online: true,
   delay: 0,
+  // 保存は届くのに、返事だけが届かない
+  loseReply: false,
   // 保存を送った回数。電波が無くて届かなかった分も数える
   sent: 0,
   // 一覧を読むときだけ、返事を遅らせる
   readDelay: 0,
 }));
 
-vi.mock("./apiMemoRepository", () => {
+vi.mock("./apiMemoRepository", async (importOriginal) => {
+  const { SaveError } =
+    await importOriginal<typeof import("./apiMemoRepository")>();
   const wait = async (ms: number) => {
     if (ms) await new Promise((r) => setTimeout(r, ms));
     if (!server.online) throw new TypeError("Failed to fetch");
@@ -28,27 +33,34 @@ vi.mock("./apiMemoRepository", () => {
     server.sent += 1;
     await wait(server.delay);
   };
+  const answer = (memo: Memo) => {
+    if (server.loseReply) throw new TypeError("Failed to fetch");
+    return memo;
+  };
   // 読んだときの中身を、遅れて返す
   const read = async <T>(result: T) => {
     await wait(server.readDelay);
     return result;
   };
   return {
+    SaveError,
     apiMemoRepository: {
       async create(input: Input) {
         await send();
         const memo = memoOf(`new${server.memos.length}`, "", input);
         server.memos = [memo, ...server.memos];
-        return memo;
+        return answer(memo);
       },
-      // 本物と同じで、届いた中身で丸ごと書き換える。ゴミ箱に入れた日記なら404
-      async update(id: string, input: Input) {
+      // 本物と同じで、届いた中身で丸ごと書き換える。ゴミ箱に入れた日記なら404、
+      // 見て書いた中身(basedOn)より新しくなっていたら、今の中身を付けて409
+      async update(id: string, { basedOn, ...input }: Update) {
         await send();
         const memo = server.memos.find((m) => m.id === id);
-        if (!memo) throw new Error("update failed: 404");
+        if (!memo) throw new SaveError(404);
+        if (memo.updatedAt !== basedOn) throw new SaveError(409, memo);
         const saved = { ...memo, ...input, updatedAt: now() };
         server.memos = server.memos.map((m) => (m.id === id ? saved : m));
-        return saved;
+        return answer(saved);
       },
       async remove(id: string) {
         server.memos = server.memos.filter((m) => m.id !== id);
@@ -102,7 +114,8 @@ async function pass(ms: number) {
 // 日記Aと日記Bがあって、日記Aを開いたところから始める
 async function openA() {
   const editor = new Editor({ extensions: [StarterKit] });
-  const { result: hook } = renderHook(() => useMemos(editor));
+  const onNotice = vi.fn();
+  const { result: hook } = renderHook(() => useMemos(editor, onNotice));
   await pass(0);
   const [a, b] = hook.current.memos;
   const press = async (action: () => unknown) => {
@@ -113,6 +126,7 @@ async function openA() {
   return {
     editor,
     hook,
+    onNotice,
     press,
     // 本文の頭に書き足す
     write: (text: string) =>
@@ -130,6 +144,7 @@ beforeEach(() => {
   server.delay = 0;
   server.sent = 0;
   server.readDelay = 0;
+  server.loseReply = false;
 });
 
 afterEach(() => {
@@ -492,7 +507,7 @@ describe("はじめの読み込みに失敗したとき", () => {
   async function openOffline() {
     server.online = false;
     const editor = new Editor({ extensions: [StarterKit] });
-    const { result: hook } = renderHook(() => useMemos(editor));
+    const { result: hook } = renderHook(() => useMemos(editor, vi.fn()));
     await pass(0);
     return { editor, hook };
   }
@@ -524,5 +539,160 @@ describe("はじめの読み込みに失敗したとき", () => {
     await pass(60_000);
 
     expect(read).not.toHaveBeenCalled();
+  });
+});
+
+describe("ほかの画面が先に書き換えていたとき", () => {
+  const contentOf = (id: string) =>
+    JSON.stringify(server.memos.find((memo) => memo.id === id)?.content);
+
+  it("上書きせずに、ここで書いた分を別の日記にして知らせる", async () => {
+    const { write, editor, hook, onNotice } = await openA();
+    writeElsewhere("a", "スマホで書いた");
+    write("PCで書いた。");
+    await pass(3_100);
+
+    // どちらの中身も残っている
+    expect(contentOf("a")).toContain("スマホで書いた");
+    expect(server.memos).toHaveLength(3);
+    expect(contentOf(hook.current.editingId!)).toContain("PCで書いた");
+    // 書いている人の画面は、そのまま
+    expect(editor.getText()).toBe("PCで書いた。Aの本文");
+    expect(onNotice).toHaveBeenCalledTimes(1);
+    expect(onNotice.mock.calls[0][0]).toContain("先に書き換えられていました");
+
+    // このあとは、分けた日記に保存していく
+    write("続き。");
+    await pass(1_500);
+    expect(server.memos).toHaveLength(3);
+    expect(contentOf(hook.current.editingId!)).toContain("続き");
+  });
+
+  it("ゴミ箱に入っていたら、ここで書いた分を新しい日記にして知らせる", async () => {
+    const { write, hook, onNotice } = await openA();
+    server.memos = server.memos.filter((memo) => memo.id !== "a");
+    write("PCで書いた。");
+    await pass(3_100);
+
+    expect(contentOf(hook.current.editingId!)).toContain("PCで書いた");
+    expect(onNotice).toHaveBeenCalledTimes(1);
+    expect(onNotice.mock.calls[0][0]).toContain("ゴミ箱に入っていました");
+  });
+
+  it("別の日記へ移るところでも、分けて保存してから移る", async () => {
+    const { write, pressB, editor } = await openA();
+    writeElsewhere("a", "スマホで書いた");
+    write("PCで書いた。");
+    await pressB();
+    await pass(200);
+
+    expect(editor.getText()).toBe("Bの本文");
+    expect(saved()).toContain("スマホで書いた");
+    expect(saved()).toContain("PCで書いた");
+  });
+
+  it("保存は届いて返事だけ届かなかったときは、自分の保存だとわかるので分けない", async () => {
+    const { write, onNotice, hook } = await openA();
+    server.loseReply = true;
+    write("地下鉄で書いた。");
+    await pass(1_500);
+    expect(contentOf("a")).toContain("地下鉄で書いた");
+    expect(hook.current.status).toContain("保存できていません");
+
+    // 電波が切れているあいだに、もっと書き足す
+    server.loseReply = false;
+    server.online = false;
+    write("地下で書いた。");
+    await pass(10_000);
+    write("もっと書いた。");
+    await pass(10_000);
+    server.online = true;
+    await pass(12_000);
+
+    expect(server.memos).toHaveLength(2);
+    expect(contentOf("a")).toContain(
+      "もっと書いた。地下で書いた。地下鉄で書いた。",
+    );
+    expect(hook.current.status).toBe("更新しました");
+    expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it("中身が同じで日時だけ変わっていたら、分けない", async () => {
+    const { write, onNotice } = await openA();
+    // もう1台でゴミ箱に入れて、また戻した
+    writeElsewhere("a", "Aの本文");
+    write("PCで書いた。");
+    await pass(3_100);
+
+    expect(server.memos).toHaveLength(2);
+    expect(contentOf("a")).toContain("PCで書いた。");
+    expect(onNotice).not.toHaveBeenCalled();
+  });
+
+  it("保存しているあいだにゴミ箱へ入れたら、分けない", async () => {
+    const { write, press, hook, onNotice, editor } = await openA();
+    server.delay = 500;
+    write("書いた分。");
+    await pass(1_500);
+    await press(() => hook.current.remove(hook.current.memos[0]));
+    await pass(3_000);
+
+    expect(editor.getText()).toBe("");
+    expect(server.memos.map((memo) => memo.id)).toEqual(["b"]);
+    expect(onNotice).not.toHaveBeenCalled();
+    expect(hook.current.status).toBe("ゴミ箱に移動しました");
+  });
+
+  it("保存の返事が、ゴミ箱へ入れたあとに届いても、白紙のまま", async () => {
+    const { write, press, hook } = await openA();
+    const update = apiMemoRepository.update;
+    vi.spyOn(apiMemoRepository, "update").mockImplementation(
+      async (...args) => {
+        const memo = await update(...args);
+        await new Promise((done) => setTimeout(done, 500));
+        return memo;
+      },
+    );
+    write("書いた分。");
+    await pass(1_500);
+    await press(() => hook.current.remove(hook.current.memos[0]));
+    await pass(3_000);
+
+    expect(hook.current.editingId).toBeNull();
+    expect(hook.current.memos.map((memo) => memo.id)).toEqual(["b"]);
+    expect(hook.current.status).toBe("ゴミ箱に移動しました");
+  });
+});
+
+describe("一覧の読み直しだけ失敗したとき", () => {
+  it("書いた分は保存できているので、一覧には保存した中身を出す", async () => {
+    const { write, hook } = await openA();
+    vi.spyOn(apiMemoRepository, "findAll").mockRejectedValue(new Error());
+    write("書いた分。");
+    await pass(1_500);
+
+    expect(hook.current.status).toBe("更新しました");
+    const [first] = hook.current.memos;
+    expect(first.id).toBe("a");
+    expect(JSON.stringify(first.content)).toContain("書いた分");
+  });
+});
+
+describe("日記が長すぎるとき", () => {
+  it("わけを知らせて、短くしたら保存する", async () => {
+    const { write, hook } = await openA();
+    const update = vi
+      .spyOn(apiMemoRepository, "update")
+      .mockRejectedValue(new SaveError(413));
+    write("とても長い。");
+    await pass(1_500);
+    expect(hook.current.status).toBe(
+      "長すぎて保存できません。日記を2つに分けてください",
+    );
+
+    update.mockRestore();
+    write("短くした。");
+    await pass(10_000);
+    expect(hook.current.status).toBe("更新しました");
   });
 });

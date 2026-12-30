@@ -11,7 +11,11 @@ export type Memo = {
 
 export interface MemoRepository {
   create(input: { title: string; content: unknown }): Promise<Memo>;
-  update(id: string, input: { title: string; content: unknown }): Promise<Memo>;
+  // basedOnは、見て書いた中身のupdatedAt。サーバがそれより新しければ断られる
+  update(
+    id: string,
+    input: { title: string; content: unknown; basedOn: string },
+  ): Promise<Memo>;
   remove(id: string): Promise<void>;
   findAll(): Promise<Memo[]>;
   findTrashed(): Promise<Memo[]>;

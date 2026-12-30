@@ -61,4 +61,17 @@ describe("useMemoList", () => {
     // 2回目を待っているあいだも、1回目で読めた分は出す
     expect(hook.current.memos).toEqual(list("1回目"));
   });
+
+  it("保存した中身を入れたら、その前に聞いた返事では上書きしない", async () => {
+    reply(100, "はじめ");
+    reply(3_000, "保存する前");
+    const { result: hook } = renderHook(() => useMemoList());
+    act(() => void hook.current.reload());
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    act(() => void hook.current.reload());
+    act(() => hook.current.put(list("保存した")[0]));
+    await act(() => vi.advanceTimersByTimeAsync(3_000));
+
+    expect(hook.current.memos).toEqual(list("保存した"));
+  });
 });

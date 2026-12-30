@@ -28,5 +28,16 @@ export function useMemoList() {
     return active;
   }, []);
 
-  return { memos, trashed, isLoaded, reload };
+  // 保存した日記を、読み直すのを待たずに一覧へ入れる
+  const put = useCallback((saved: Memo) => {
+    // まだ届いていない返事は、この保存より前に聞いた古いものなので、出さない
+    lastShown.current = lastAsked.current;
+    setMemos((list) =>
+      list.some((memo) => memo.id === saved.id)
+        ? list.map((memo) => (memo.id === saved.id ? saved : memo))
+        : [saved, ...list],
+    );
+  }, []);
+
+  return { memos, trashed, isLoaded, reload, put };
 }

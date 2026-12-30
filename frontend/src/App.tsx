@@ -77,7 +77,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
     editorProps: { handleScrollToSelection: keepAtEye },
   });
 
-  const m = useMemos(editor);
+  const m = useMemos(editor, setNotice);
   const trash = useTrash(m.trashed);
   const me = useMe();
   const ai = useAi();

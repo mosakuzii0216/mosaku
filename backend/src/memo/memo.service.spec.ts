@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { MemoService } from './memo.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
 describe('MemoService', () => {
   let service: MemoService;
@@ -91,6 +91,91 @@ describe('MemoService', () => {
       where: { id: memo.id },
     });
     expect(saved.title).toBe('他人のメモ');
+  });
+
+  describe('ほかの画面が先に書き換えていたとき', () => {
+    const text = (value: string) => ({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: value }] },
+      ],
+    });
+
+    // PCとスマホで、同じ日記を開いたところ
+    async function openOnBoth() {
+      return service.create({
+        title: '日記',
+        content: text('はじめ'),
+        userId: 'user-1',
+      });
+    }
+
+    it('update()は、見ていた中身のままなら書き換える', async () => {
+      const memo = await openOnBoth();
+
+      const saved = await service.update('user-1', memo.id, {
+        title: '日記',
+        content: text('PCで書いた'),
+        basedOn: memo.updatedAt.toISOString(),
+      });
+
+      expect(saved.content).toEqual(text('PCで書いた'));
+      expect(saved.updatedAt).not.toEqual(memo.updatedAt);
+    });
+
+    it('update()は、見ていた中身より新しくなっていたら、上書きせずに、今の中身を付けて断る', async () => {
+      const memo = await openOnBoth();
+      const phone = await service.update('user-1', memo.id, {
+        title: '日記',
+        content: text('スマホで書いた'),
+        basedOn: memo.updatedAt.toISOString(),
+      });
+
+      const saving = service.update('user-1', memo.id, {
+        title: '日記',
+        content: text('PCで書いた'),
+        basedOn: memo.updatedAt.toISOString(),
+      });
+
+      await expect(saving).rejects.toThrow(ConflictException);
+      await expect(saving).rejects.toMatchObject({
+        response: { memo: { id: memo.id, updatedAt: phone.updatedAt } },
+      });
+      const now = await prisma.memo.findUniqueOrThrow({
+        where: { id: memo.id },
+      });
+      expect(now.content).toEqual(text('スマホで書いた'));
+    });
+
+    it('update()は、2つの保存が同時に届いても、片方だけを通す', async () => {
+      const memo = await openOnBoth();
+      const save = (value: string) =>
+        service.update('user-1', memo.id, {
+          title: '日記',
+          content: text(value),
+          basedOn: memo.updatedAt.toISOString(),
+        });
+
+      const results = await Promise.allSettled([save('PC'), save('スマホ')]);
+
+      expect(results.map((r) => r.status).sort()).toEqual([
+        'fulfilled',
+        'rejected',
+      ]);
+    });
+
+    it('update()は、ゴミ箱に入っていたら404で断る', async () => {
+      const memo = await openOnBoth();
+      await service.remove('user-1', memo.id);
+
+      await expect(
+        service.update('user-1', memo.id, {
+          title: '日記',
+          content: text('PCで書いた'),
+          basedOn: memo.updatedAt.toISOString(),
+        }),
+      ).rejects.toThrow(NotFoundException);
+    });
   });
 
   it('remove()は自分のメモをゴミ箱に移す', async () => {
@@ -248,6 +333,25 @@ describe('MemoService', () => {
 
       const unpinned = await service.unpin('user-1', memo.id);
       expect(unpinned.updatedAt).toEqual(writtenAt);
+    });
+
+    // 日時が巻き戻ると、古い中身を見ている画面の保存が、上書きの確かめをすり抜ける
+    it('pin()と保存が同時に届いても、保存した日時は巻き戻らない', async () => {
+      const memo = await write('user-1');
+      for (let i = 0; i < 20; i += 1) {
+        const [saved] = await Promise.all([
+          service.update('user-1', memo.id, {
+            title: `${i}回目`,
+            content: { type: 'doc', content: [] },
+          }),
+          service.pin('user-1', memo.id),
+        ]);
+
+        const now = await prisma.memo.findUniqueOrThrow({
+          where: { id: memo.id },
+        });
+        expect(now.updatedAt).toEqual(saved.updatedAt);
+      }
     });
 
     it('pin()は他人のメモをピン留めしない', async () => {

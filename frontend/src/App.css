@@ -1151,8 +1151,12 @@
   }
 }
 
-/* 画面の上に出す知らせ */
+/* 画面の上に出す知らせ。長い日記を下まで送って書いていても見えるように、上に貼りつける */
 .notice {
+  position: sticky;
+  top: calc(var(--s3) + env(safe-area-inset-top));
+  /* 送ったときは、ヘッダー(10)に重ねる */
+  z-index: 11;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1160,13 +1164,19 @@
   margin-bottom: var(--s5);
   padding: var(--s3) var(--s4);
   color: var(--text-h);
-  background: var(--accent-bg);
+  /* 下を通る文字が透けないように、紙の色の上にアクセントの色を重ねる */
+  background: linear-gradient(var(--accent-bg), var(--accent-bg)), var(--bg);
   border: 1px solid var(--accent-border);
   border-radius: 8px;
 }
 
 .notice p {
   margin: 0;
+}
+
+/* 知らせが長くても、「閉じる」は折り返さない */
+.notice .ghost-button {
+  flex-shrink: 0;
 }
 
 /* AIと話す席。狭い画面では全体に重ねる */

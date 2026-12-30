@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { MemoService } from './memo.service';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { SaveMemoDto } from './memo.dto';
+import { SaveMemoDto, UpdateMemoDto } from './memo.dto';
 
 @Controller('memos')
 export class MemoController {
@@ -42,7 +42,7 @@ export class MemoController {
   update(
     @CurrentUser() user: { id: string },
     @Param('id') id: string,
-    @Body() body: SaveMemoDto,
+    @Body() body: UpdateMemoDto,
   ) {
     return this.memoService.update(user.id, id, body);
   }
