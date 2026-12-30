@@ -6,6 +6,7 @@ import { clearDraft, writeDraft, type Draft } from "./draft";
 import { fingerprint, type Written } from "./fingerprint";
 import { blankPage, openedOf, type Opened } from "./opened";
 import type { Memo } from "./types";
+import { reportError } from "../reportError";
 import { useAutoSave } from "./useAutoSave";
 import { useMemoList } from "./useMemoList";
 
@@ -138,9 +139,10 @@ export function useMemos(
     try {
       catchUp(await reload(), opened);
       setStatus((now) => (now === LOAD_FAILED ? "" : now));
-    } catch {
+    } catch (e) {
       // 一度読めていれば、今ある一覧のまま使える
       if (!isLoaded) setStatus(LOAD_FAILED);
+      reportError(e);
     }
   });
 
@@ -226,6 +228,8 @@ export function useMemos(
     } else {
       setFailed(true);
       setStatus(status === 413 ? TOO_LONG : SAVE_FAILED);
+      // 電波のせいでも長さのせいでもなければ、画面かサーバの間違い。気づけるようにする
+      if (status !== 413) reportError(e);
       // 移るところなら聞く。「OK」なら、書いた分は諦めて移る
       if (leaving && window.confirm(LEAVE_MESSAGE)) return;
       if (leaving) setLeaving(null);

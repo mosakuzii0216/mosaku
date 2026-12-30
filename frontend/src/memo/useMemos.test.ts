@@ -686,6 +686,27 @@ describe("一覧の読み直しだけ失敗したとき", () => {
   });
 });
 
+describe("思っていなかったわけで保存できないとき", () => {
+  it("書いた分は残して、エラーをサーバに知らせる", async () => {
+    const fetch = vi.fn(async () => new Response());
+    vi.stubGlobal("fetch", fetch);
+    const { write } = await openA();
+    vi.spyOn(apiMemoRepository, "update").mockRejectedValue(
+      new TypeError("Cannot convert object to primitive value"),
+    );
+    write("書いた分。");
+    await pass(1_500);
+
+    expect(drafts()).toContain("書いた分。");
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/client-errors"),
+      expect.objectContaining({
+        body: expect.stringContaining("Cannot convert object") as string,
+      }),
+    );
+  });
+});
+
 describe("日記が長すぎるとき", () => {
   it("わけを知らせて、短くしたら保存する", async () => {
     const { write, hook } = await openA();
