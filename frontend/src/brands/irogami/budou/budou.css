@@ -1,0 +1,49 @@
+/* ぶどう。紫の夜に、実がひと粒ずつ増えていく。形は、art.tsxに並べる */
+:root[data-theme="irogami-budou"] {
+  color-scheme: dark;
+
+  --text: #fbeede;
+  --text-h: #fff8ec;
+  --bg: #241a38;
+  --border: rgba(251, 238, 222, 0.24);
+  --code-bg: #3b2c58;
+  --accent: #ffc630;
+  --accent-bg: rgba(255, 198, 48, 0.14);
+  --accent-border: rgba(255, 198, 48, 0.5);
+
+  --paper-ink: #241a38;
+  --paper-1: #ff6248;
+  --paper-2: #ffc630;
+  --paper-3: #36c4a1;
+  --paper-4: #78b2ff;
+  --paper-5: #ff9fc6;
+  --paper-6: #fbeede;
+  --paper-7: #8a66f2;
+  --paper-8: #b79dff;
+}
+
+/* 設定に並ぶ窓。黄色い丸の前に、ぶどうの粒 */
+.theme-switch [data-theme="irogami-budou"] {
+  color: #fff8ec;
+  background:
+    radial-gradient(circle at 80% 24px, #b79dff 6px, transparent 6.5px),
+    radial-gradient(
+      circle at calc(80% + 12px) 24px,
+      #8a66f2 6px,
+      transparent 6.5px
+    ),
+    radial-gradient(
+      circle at calc(80% + 6px) 34px,
+      #8a66f2 6px,
+      transparent 6.5px
+    ),
+    radial-gradient(
+      circle at calc(80% + 4px) 32px,
+      #ffc630 24px,
+      transparent 24.5px
+    ),
+    radial-gradient(circle at 60% 78px, #ff6248 24px, transparent 24.5px),
+    radial-gradient(circle at 98% 80px, #ff6248 26px, transparent 26.5px),
+    #241a38;
+  background-origin: border-box;
+}

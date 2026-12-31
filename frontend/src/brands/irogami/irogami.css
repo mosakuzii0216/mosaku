@@ -1,0 +1,194 @@
+/* irogami(いろがみ)。はさみで切った紙の形。
+ * 紙の色(--paper-1〜8)と、紙の上の字の色(--paper-ink)は、それぞれのテーマが決める */
+:root[data-theme^="irogami-"] {
+  --sans:
+    "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Noto Sans JP", system-ui,
+    sans-serif;
+  --heading: var(--sans);
+  /* まっすぐ切ったつもりの、少し曲がった形 */
+  --cut: polygon(2% 7%, 98% 0, 100% 92%, 0 100%);
+  font-weight: 500;
+}
+
+/* 奥の絵。画面の幅いっぱいに、下の端にそろえて貼る */
+.papers svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.paper-shadow {
+  color: #000;
+  fill: #000;
+  opacity: 0.22;
+}
+
+/* まだ出ていない紙。形ごとに、違う場所で待っている */
+.paper {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.paper-grow {
+  transform: translateY(8px) rotate(-14deg) scale(0.55);
+}
+
+.paper-rise {
+  transform: translateY(16px);
+}
+
+.paper-swell {
+  transform: scale(0.2);
+  transform-origin: 50% 50%;
+}
+
+.paper-drop {
+  transform: translateY(-16px) rotate(20deg);
+}
+
+.paper.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.paper-turning {
+  transform: rotate(var(--paper-turn));
+}
+
+/* 紙は、少し行きすぎてから戻る */
+@media (prefers-reduced-motion: no-preference) {
+  .paper {
+    transition:
+      transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity 0.25s;
+  }
+
+  .paper-rise {
+    transition:
+      transform 1.1s cubic-bezier(0.2, 1.2, 0.4, 1),
+      opacity 0.3s;
+  }
+
+  .paper-turning {
+    transition: transform 0.6s ease-out;
+  }
+}
+
+/* 広い画面では、日記の列に、地と同じ色の紙を1枚敷く。日記が長くなっても、絵は字に重ならない */
+@media (min-width: 1000px) {
+  /* 絵は、敷いた紙(z-index: -1)より奥に置く */
+  .sky.papers {
+    z-index: -2;
+  }
+
+  :root[data-theme^="irogami-"] .page > :first-child {
+    position: relative;
+  }
+
+  :root[data-theme^="irogami-"] .page > :first-child::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--s5) * -1) calc(var(--s4) * -1) 0;
+    z-index: -1;
+    background: var(--bg);
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* 狭い画面では、絵を文章の下に、下の端まで広げる。いつも全部が見える高さを取る */
+@media (max-width: 999px) {
+  .page:has(.papers) {
+    padding-bottom: 0;
+  }
+
+  /* 日記の列(640px)より広くても、絵は画面の端から端まで。
+   * 100vwはスクロールバーの幅も入るので、はみ出した分は切る */
+  .sky.papers {
+    margin-inline: calc((100% - 100vw) / 2);
+  }
+
+  #root:has(.papers) {
+    overflow-x: clip;
+  }
+
+  .papers {
+    min-height: 56vw;
+  }
+}
+
+@media (max-width: 599px) {
+  .papers {
+    min-height: 82vw;
+  }
+}
+
+/* ボタンと札は、切った紙にする。形は::beforeに持たせて、輪や吹き出しまで切らない */
+:root[data-theme^="irogami-"]
+  :is(.app-head .menu-trigger, .day-step, .tag:not(.tag-add)) {
+  position: relative;
+  isolation: isolate;
+  font-weight: 700;
+  color: var(--paper-ink);
+  background: none;
+  border-color: transparent;
+}
+
+:root[data-theme^="irogami-"]
+  :is(.app-head .menu-trigger, .day-step, .tag:not(.tag-add))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper, var(--paper-2));
+  clip-path: var(--cut);
+}
+
+:root[data-theme^="irogami-"] .app-head .menu-trigger {
+  --paper: var(--paper-1);
+}
+
+:root[data-theme^="irogami-"] .app-head .ai-toggle {
+  --paper: var(--paper-2);
+}
+
+:root[data-theme^="irogami-"] .app-head .menu > .menu-trigger {
+  --paper: var(--paper-3);
+}
+
+:root[data-theme^="irogami-"] .search-input {
+  background: var(--code-bg);
+  border-color: transparent;
+  border-radius: 0;
+  clip-path: polygon(1% 4%, 100% 0, 99% 96%, 0 100%);
+}
+
+/* 日付は、少し傾けた紙の札にする */
+:root[data-theme^="irogami-"] .memo-date span {
+  padding: 2px var(--s3);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--paper-ink);
+  background: var(--text-h);
+  clip-path: polygon(1% 10%, 99% 0, 100% 88%, 0 100%);
+  transform: rotate(-1.2deg);
+}
+
+:root[data-theme^="irogami-"] .title-input {
+  font-weight: 900;
+}
+
+:root[data-theme^="irogami-"] .ghost-button {
+  background: var(--code-bg);
+  border-color: transparent;
+  border-radius: 0;
+}
+
+/* 保存の知らせは、紙の上に出るので、地を敷く */
+:root[data-theme^="irogami-"] .memo-status:not(:empty) {
+  padding: 2px var(--s2);
+  background: var(--bg);
+}
