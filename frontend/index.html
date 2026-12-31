@@ -38,7 +38,9 @@
             "soko",
             "komichi",
           ];
-          if (!themes.includes(t)) t = "mori";
+          // 新しいブランドのテーマは、この表に無い。選んだときにtheme.tsが残した、色と字で開く
+          var look = JSON.parse(localStorage.getItem("mosaku-look")) || {};
+          if (!themes.includes(t) && look.theme !== t) t = "mori";
           document.documentElement.setAttribute("data-theme", t);
           // 上の帯の色も、テーマの地の色に。それぞれのテーマのindex.tsのcolorに揃える
           var colors = {
@@ -53,7 +55,13 @@
           };
           document
             .querySelector('meta[name="theme-color"]')
-            .setAttribute("content", colors[t]);
+            .setAttribute("content", colors[t] || look.color);
+          if (look.theme === t) {
+            var font = document.createElement("link");
+            font.rel = "stylesheet";
+            font.href = look.font;
+            document.head.appendChild(font);
+          }
         } catch (e) {
           console.error(e);
         }

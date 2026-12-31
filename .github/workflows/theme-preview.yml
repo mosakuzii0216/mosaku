@@ -5,16 +5,19 @@ on:
   pull_request:
     paths:
       - "frontend/src/themes/**"
+      - "frontend/src/brands/**"
 
 # GIFをpreviews枝に置くのと、PRにコメントするのに、書き込みが要る
 permissions:
   contents: write
   pull-requests: write
 
-# previews枝に同時に書くとぶつかる。1つずつ流す
+# previews枝に同時に書くとぶつかる。1つずつ流す。
+# queueを書かないと、待てるのは1つだけで、3つ同時にPRを出したときに真ん中が消える
 concurrency:
   group: theme-preview
   cancel-in-progress: false
+  queue: max
 
 jobs:
   preview:
@@ -44,9 +47,17 @@ jobs:
       # PRで変わったテーマを1つずつ撮る。フォルダごと消えたテーマは飛ばす
       - name: 撮る
         run: |
-          ids=$(gh pr diff "$PR" --name-only | sed -n 's#^frontend/src/themes/\([^/]*\)/.*#\1#p' | sort -u)
+          files=$(gh pr diff "$PR" --name-only)
+          ids=$(sed -n 's#^frontend/src/themes/\([^/]*\)/.*#\1#p' <<< "$files" | sort -u)
           for id in $ids; do
             [ -f "frontend/src/themes/$id/index.ts" ] || continue
+            npm run -w frontend theme-preview -- "$id"
+          done
+
+          # ブランドのテーマは、brands/anokoro/yoake/ が anokoro-yoake になる
+          ids=$(sed -n 's#^frontend/src/brands/\([^/]*\)/\([^/]*\)/.*#\1-\2#p' <<< "$files" | sort -u)
+          for id in $ids; do
+            [ -f "frontend/src/brands/${id/-//}/index.ts" ] || continue
             npm run -w frontend theme-preview -- "$id"
           done
 

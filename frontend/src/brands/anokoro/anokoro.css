@@ -1,0 +1,123 @@
+/* anokoro(ドット)。角ばった枠の窓と、ドットの字。色は、それぞれのテーマが決める */
+:root[data-theme^="anokoro-"] {
+  --sans: "DotGothic16", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --heading: var(--sans);
+  /* 太さが1つしかない字なので、太字はブラウザに太らせてもらう */
+  font-synthesis: weight;
+  /* 角を1マス落とした枠 */
+  --frame:
+    0 -3px var(--text-h), 0 3px var(--text-h), -3px 0 var(--text-h),
+    3px 0 var(--text-h);
+}
+
+/* 奥の絵。1マスずつ塗った小さな絵を、にじませずに引き伸ばす */
+.dots {
+  overflow: hidden;
+}
+
+.dots canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+
+/* 狭い画面では、絵を文章の下に、下の端まで広げる */
+@media (max-width: 999px) {
+  .page:has(.dots) {
+    padding-bottom: 0;
+  }
+
+  /* 日記の列(640px)より広くても、絵は画面の端から端まで。
+   * 100vwはスクロールバーの幅も入るので、はみ出した分は切る */
+  .sky.dots {
+    margin-inline: calc((100% - 100vw) / 2);
+  }
+
+  #root:has(.dots) {
+    overflow-x: clip;
+  }
+}
+
+/* 検索の結果は窓に入っていないので、列ごと地の色にする */
+:root[data-theme^="anokoro-"] .page > :first-child:has(> .memo-head) {
+  background: var(--bg);
+  box-shadow: 0 0 0 var(--s3) var(--bg);
+}
+
+/* ヘッダーと日記を、それぞれ1つの窓にする */
+:root[data-theme^="anokoro-"] .app-head {
+  padding: var(--s2) var(--s3);
+  margin-bottom: var(--s5);
+  background: var(--bg);
+  box-shadow: var(--frame);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme^="anokoro-"] .page > :first-child > div:has(> .memo-date) {
+  padding: var(--s4);
+  background: var(--bg);
+  box-shadow: var(--frame);
+}
+
+/* 丸いものを、全部角ばらせる */
+:root[data-theme^="anokoro-"]
+  :is(
+    .menu-trigger,
+    .search-input,
+    .day-step,
+    .tag,
+    .tag-add,
+    .ghost-button,
+    .menu-panel,
+    .tag-panel,
+    .tag-panel :is(input, button),
+    .modal,
+    .theme-switch button
+  ) {
+  border-radius: 0;
+}
+
+:root[data-theme^="anokoro-"] :is(.menu-panel, .tag-panel, .modal) {
+  border: 0;
+  box-shadow: var(--frame);
+}
+
+:root[data-theme^="anokoro-"] .app-head :is(.menu-trigger, .search-input) {
+  background: none;
+  border-color: transparent;
+}
+
+/* 選べるものに、カーソルの▶を出す。スマホは、横に並びきらないので出さない */
+@media (min-width: 600px) {
+  :root[data-theme^="anokoro-"] .app-head .menu-trigger::before {
+    content: "▶";
+    margin-right: var(--s1);
+    font-size: 10px;
+    visibility: hidden;
+  }
+
+  :root[data-theme^="anokoro-"]
+    .app-head
+    .menu-trigger:is(:hover, :focus-visible, [aria-expanded="true"])::before {
+    visibility: visible;
+  }
+}
+
+@media (max-width: 599px) {
+  :root[data-theme^="anokoro-"] .app-head {
+    gap: var(--s1);
+    padding: var(--s1) var(--s2);
+  }
+}
+
+:root[data-theme^="anokoro-"] .title-input {
+  font-weight: 400;
+}
+
+/* 保存の知らせは、絵の上に出るので、地を敷く */
+:root[data-theme^="anokoro-"] .memo-status:not(:empty) {
+  padding: 2px var(--s2);
+  background: var(--bg);
+}

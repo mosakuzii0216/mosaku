@@ -8,7 +8,7 @@ import { TrashSection } from "./memo/TrashSection";
 import { MemoForm } from "./memo/MemoForm";
 import { AppHeader } from "./AppHeader";
 import { useTheme } from "./useTheme";
-import { themeOf } from "./theme";
+import { ThemeArt } from "./ThemeArt";
 import { useSearch } from "./memo/useSearch";
 import { useTrash } from "./memo/useTrash";
 import { useMemos } from "./memo/useMemos";
@@ -66,8 +66,6 @@ export default function App({
           : "",
   );
   const [theme, setTheme] = useTheme();
-  // 本文の奥で動くもの(星・光の粒・灯台など)。動きの無いテーマはnull
-  const { Motion } = themeOf(theme);
   const [isListOpen, setIsListOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -241,8 +239,7 @@ export default function App({
         )}
       </div>
 
-      {/* テーマごとに、本文の奥で動くもの */}
-      {Motion && <Motion />}
+      <ThemeArt theme={theme} editor={editor} />
 
       <Drawer
         isOpen={isListOpen}
