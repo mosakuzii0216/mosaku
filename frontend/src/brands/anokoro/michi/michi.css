@@ -1,0 +1,31 @@
+/* みち。1字で1歩、旅人が知らない土地を歩いていく。絵は、draw.tsが塗る */
+:root[data-theme="anokoro-michi"] {
+  color-scheme: dark;
+
+  --text: #f2ecd2;
+  --text-h: #f2e6bd;
+  --bg: #0b1716;
+  --border: rgba(242, 230, 189, 0.3);
+  --code-bg: #152624;
+  --accent: #8fcfa5;
+  --accent-bg: rgba(143, 207, 165, 0.14);
+  --accent-border: rgba(143, 207, 165, 0.5);
+}
+
+/* 設定に並ぶ窓。道と、道しるべが1本 */
+.theme-switch [data-theme="anokoro-michi"] {
+  color: #f2ecd2;
+  background:
+    linear-gradient(#f2e6bd, #f2e6bd) calc(100% - 18px) 10px / 21px 9px
+      no-repeat,
+    linear-gradient(#f2e6bd, #f2e6bd) calc(100% - 27px) 19px / 3px 15px
+      no-repeat,
+    linear-gradient(#5f9c7d, #5f9c7d) 0 34px / 100% 3px no-repeat,
+    linear-gradient(
+      #0b1716 24px,
+      #1f4a48 24px 27px,
+      #0b1716 27px 30px,
+      #1f4a48 30px
+    );
+  background-origin: border-box;
+}
