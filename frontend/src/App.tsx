@@ -12,6 +12,7 @@ import { ThemeArt } from "./ThemeArt";
 import { useSearch } from "./memo/useSearch";
 import { useTrash } from "./memo/useTrash";
 import { useMemos } from "./memo/useMemos";
+import { clearDrafts, type Draft } from "./memo/draft";
 import { useMe } from "./auth/useMe";
 import { logout } from "./auth/meApi";
 import { Notice } from "./Notice";
@@ -20,6 +21,7 @@ import "./App.css";
 import { Drawer } from "./Drawer";
 import { MemoList } from "./memo/MemoList";
 import { WrittenMap } from "./memo/WrittenMap";
+import { downloadDiaries } from "./memo/diaryFile";
 import { dayKey } from "./memo/mapDays";
 import { neighbors } from "./memo/neighbors";
 import { WORDS, pickWord } from "./word/words";
@@ -41,19 +43,29 @@ import { TagList } from "./tag/TagList";
 import { useTags } from "./tag/useTags";
 import { TagPicker } from "./tag/TagPicker";
 
-type Props = { loginFailed?: boolean; inviteFailure?: string | null };
+type Props = {
+  loginFailed?: boolean;
+  inviteFailure?: string | null;
+  // 前に保存できないまま閉じた日記。あれば、開いたところから続きを書ける
+  draft?: Draft;
+};
 
-export default function App({ loginFailed = false, inviteFailure }: Props) {
-  // Googleから戻ったときの知らせ。ログインの失敗を先に見る
+export default function App({
+  loginFailed = false,
+  inviteFailure,
+  draft,
+}: Props) {
+  // 開いたときの知らせ。ログインの失敗を先に見る
   const [notice, setNotice] = useState(
     loginFailed
       ? "Googleでログインできませんでした。もう一度お試しください。"
       : inviteFailure
         ? inviteMessage(inviteFailure)
-        : "",
+        : draft
+          ? "前に保存できないまま閉じた日記を開きました。このまま保存します。"
+          : "",
   );
   const [theme, setTheme] = useTheme();
-  const { query, setQuery, results, isSearching } = useSearch();
   const [isListOpen, setIsListOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -68,21 +80,22 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
       StarterKit,
       Placeholder.configure({ placeholder: "ここに書く" }),
     ],
-    content: "<p></p>",
-    // 開いたら、そのまま本文に書ける
-    autofocus: canFocus,
+    content: draft ? (draft.content as never) : "<p></p>",
+    // 開いたら、そのまま本文に書ける。書きかけがあれば、その終わりから
+    autofocus: canFocus && "end",
     // 書いている行が、画面の下へ沈まないようにする
     editorProps: { handleScrollToSelection: keepAtEye },
   });
 
-  const m = useMemos(editor);
+  const m = useMemos(editor, setNotice, draft);
+  const { query, setQuery, results, isSearching } = useSearch(m.memos);
   const trash = useTrash(m.trashed);
   const me = useMe();
   const ai = useAi();
   // 書いている間は、周りを薄くする
   const writing = useWriting();
   const letter = useTodayLetter();
-  const { tags, attachByName } = useTags();
+  const { tags, attach, detach, attachByName } = useTags();
 
   // 開いているメモを書いた日。新しく書くなら今日。例：2026年10月12日(月)
   const editing = m.memos.find((memo) => memo.id === m.editingId);
@@ -128,7 +141,11 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
 
   // ログアウトしたら、名札が無い状態から読み直す(新しい匿名ユーザになる)
   const handleLogout = async () => {
+    // 書いた分を保存してから。保存できなければ、消えていいかを聞く
+    await m.startNew();
     await logout();
+    // 次に使う人に見えないように、端末に残した書きかけも消す
+    clearDrafts();
     window.location.reload();
   };
 
@@ -158,6 +175,11 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
           onOpenList={() => setIsListOpen(true)}
           onOpenInvite={() => setIsInviteOpen(true)}
           onLogout={handleLogout}
+          onDownload={
+            m.memos.length > 0
+              ? () => downloadDiaries(m.memos, tags)
+              : undefined
+          }
           isAiOpen={isAiOpen}
           onToggleAi={() => setIsAiOpen((open) => !open)}
         />
@@ -178,6 +200,8 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
                 <TagPicker
                   tags={tags}
                   memoId={m.editingId}
+                  onAttach={attach}
+                  onDetach={detach}
                   onAttachByName={attachByName}
                 />
               )
@@ -200,7 +224,7 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
         </div>
 
         {/* 検索結果は紙の場所に出す。普段の一覧は引き出しの中 */}
-        {isSearching && (
+        {isSearching && m.isLoaded && (
           <MemoSection
             results={results}
             query={query}
@@ -208,6 +232,10 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
             onOpen={openMemo}
             onRemove={m.remove}
           />
+        )}
+        {/* まだ読めていないだけなのに、「見つかりませんでした」と見せない */}
+        {isSearching && !m.isLoaded && (
+          <p className="empty">日記を読み込んでいます</p>
         )}
       </div>
 
@@ -220,13 +248,18 @@ export default function App({ loginFailed = false, inviteFailure }: Props) {
       >
         {/* 作ったタグを全部、一覧の上に並べる */}
         <TagList tags={tags} />
-        <MemoList
-          memos={m.memos}
-          editingId={m.editingId}
-          onOpen={openMemo}
-          onRemove={m.remove}
-          onTogglePin={m.togglePin}
-        />
+        {/* まだ読めていないだけなのに、「日記が無い」と見せない */}
+        {m.isLoaded ? (
+          <MemoList
+            memos={m.memos}
+            editingId={m.editingId}
+            onOpen={openMemo}
+            onRemove={m.remove}
+            onTogglePin={m.togglePin}
+          />
+        ) : (
+          <p className="empty">日記を読み込んでいます</p>
+        )}
         <div className="drawer-foot">
           {/* 未登録のうちは、メモがこの端末にしか無いことを伝える */}
           {!me.hasPasskey && !me.hasGoogle && (

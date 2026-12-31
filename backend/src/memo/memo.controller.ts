@@ -12,14 +12,14 @@ import {
 } from '@nestjs/common';
 import { MemoService } from './memo.service';
 import { CurrentUser } from '../auth/current-user.decorator';
-import { SaveMemoDto } from './memo.dto';
+import { CreateMemoDto, UpdateMemoDto } from './memo.dto';
 
 @Controller('memos')
 export class MemoController {
   constructor(private readonly memoService: MemoService) {}
 
   @Post()
-  create(@CurrentUser() user: { id: string }, @Body() body: SaveMemoDto) {
+  create(@CurrentUser() user: { id: string }, @Body() body: CreateMemoDto) {
     return this.memoService.create({ ...body, userId: user.id });
   }
 
@@ -33,6 +33,8 @@ export class MemoController {
     return this.memoService.findTrashed(user.id);
   }
 
+  // 今の画面は、手元の一覧から探すので使わない。前の画面を開いたままの人のために残してある
+  // 2027年の1月の終わりになったら、serviceのsearchとテストごと消す
   @Get('search')
   search(@CurrentUser() user: { id: string }, @Query('q') q?: string) {
     return this.memoService.search(user.id, q ?? '');
@@ -42,7 +44,7 @@ export class MemoController {
   update(
     @CurrentUser() user: { id: string },
     @Param('id') id: string,
-    @Body() body: SaveMemoDto,
+    @Body() body: UpdateMemoDto,
   ) {
     return this.memoService.update(user.id, id, body);
   }
