@@ -1,0 +1,22 @@
+# DBのバックアップを始める合図を送る。書き出すのはCloud Runのジョブで、ここに日記は通らない
+# 用意のしかたと戻し方は ops/backup/README.md
+name: Backup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/129805115778/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-actions@igneous-core-480923-j0.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: igneous-core-480923-j0
+      - run: gcloud run jobs execute mosaku-backup --region=asia-northeast1 --wait

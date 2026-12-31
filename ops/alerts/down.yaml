@@ -1,0 +1,42 @@
+# 本番が開けなくなったら、Slackに知らせる
+# Googleの死活監視(uptime check)が、世界の3か所から5分おきに https://mosaku.jp/api/health を開く
+# Vercel → Cloud Run → DB の順に通るので、どこが止まっても気づける。月100万回まで無料(今は月2万7千回)
+#
+# 1. 見に行くものを作る。返事が遅いだけで鳴らないように、30秒待つ
+#    gcloud monitoring uptime create 本番が開けるか \
+#      --resource-type=uptime-url \
+#      --resource-labels=host=mosaku.jp,project_id=igneous-core-480923-j0 \
+#      --protocol=https --path=/api/health --period=5 --timeout=30 \
+#      --regions=asia-pacific,europe,usa-oregon
+# 2. 出てきたid(uptimeCheckConfigs/のうしろ)を下のcheck_idに書いて、このファイルで知らせるルールを作る
+displayName: 本番が開けない
+documentation:
+  subject: 本番が開けない
+  mimeType: text/markdown
+  content: |
+    https://mosaku.jp/api/health が開けません。
+    503なら、サーバは動いていてDBにつながっていません(Supabaseを見る)。
+    それ以外なら、Cloud RunかVercelを見ます。
+conditions:
+  - displayName: 2か所以上から開けない
+    conditionThreshold:
+      filter: |
+        resource.type="uptime_url"
+        metric.type="monitoring.googleapis.com/uptime_check/check_passed"
+        metric.labels.check_id="pGmPqUPKZKA"
+      aggregations:
+        - alignmentPeriod: 1200s
+          perSeriesAligner: ALIGN_NEXT_OLDER
+          crossSeriesReducer: REDUCE_COUNT_FALSE
+          groupByFields:
+            - resource.label.*
+      comparison: COMPARISON_GT
+      thresholdValue: 1
+      duration: 60s
+      trigger:
+        count: 1
+combiner: OR
+alertStrategy:
+  autoClose: 1800s
+notificationChannels:
+  - projects/igneous-core-480923-j0/notificationChannels/3190757015484648737

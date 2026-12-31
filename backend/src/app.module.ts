@@ -29,6 +29,7 @@ import { LetterController } from './letter/letter.controller';
 import { LetterModule } from './letter/letter.module';
 import { TagController } from './tag/tag.controller';
 import { TagModule } from './tag/tag.module';
+import { ClientErrorController } from './client-error/client-error.controller';
 
 @Module({
   imports: [
@@ -43,7 +44,7 @@ import { TagModule } from './tag/tag.module';
     LetterModule,
     TagModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, ClientErrorController],
   providers: [
     AppService,
     // 全部の入り口で、DTOに合わない入力を400で断る(ここに置くとe2eでも効く)

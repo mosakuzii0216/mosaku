@@ -1,11 +1,12 @@
 import { Test } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import * as request from 'supertest';
 import { AppModule } from './../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { setUpApp } from '../src/set-up-app';
 
 describe('Memo (e2e)', () => {
-  let app: INestApplication;
+  let app: NestExpressApplication;
   let prisma: PrismaService;
 
   beforeAll(async () => {
@@ -13,7 +14,8 @@ describe('Memo (e2e)', () => {
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestExpressApplication>();
+    setUpApp(app);
     prisma = app.get(PrismaService);
     await app.init();
   });
@@ -131,6 +133,106 @@ describe('Memo (e2e)', () => {
       .patch(`/memos/${created.body.id}`)
       .send({ title: 'あ'.repeat(101), content: { type: 'doc', content: [] } })
       .expect(400);
+  });
+
+  it('POST /memos は、同じidの日記がもう一度届いても2つ作らない', async () => {
+    const agent = request.agent(app.getHttpServer());
+    const memo = {
+      id: 'e5a1b1de-9d0c-4b52-8a54-6a3c1f0c9f11',
+      title: '返事だけ届かなかった日記',
+      content: { type: 'doc', content: [] },
+    };
+    await agent.post('/memos').send(memo).expect(201);
+
+    const res = await agent.post('/memos').send(memo).expect(409);
+
+    expect(res.body.memo).toMatchObject(memo);
+    const { body: memos } = await agent.get('/memos').expect(200);
+    expect(memos).toHaveLength(1);
+  });
+
+  it('POST /memos は、idがUUIDでなければ400で断る', async () => {
+    await request(app.getHttpServer())
+      .post('/memos')
+      .send({ id: 'a', title: '日記', content: { type: 'doc', content: [] } })
+      .expect(400);
+  });
+
+  describe('ほかの画面が先に書き換えていたとき', () => {
+    const content = { type: 'doc', content: [] };
+
+    // 日記を1つ書いて、スマホで書き換えたところ。PCは、書き換える前の中身を見ている
+    async function writeOnPhone() {
+      const agent = request.agent(app.getHttpServer());
+      const { body: seen } = await agent
+        .post('/memos')
+        .send({ title: 'はじめ', content })
+        .expect(201);
+      await agent
+        .patch(`/memos/${seen.id}`)
+        .send({ title: 'スマホ', content, basedOn: seen.updatedAt })
+        .expect(200);
+      return { agent, seen };
+    }
+
+    it('PATCH /memos/:id は409で断って、今サーバにある日記を返す', async () => {
+      const { agent, seen } = await writeOnPhone();
+
+      const res = await agent
+        .patch(`/memos/${seen.id}`)
+        .send({ title: 'PC', content, basedOn: seen.updatedAt })
+        .expect(409);
+
+      expect(res.body.memo).toMatchObject({ id: seen.id, title: 'スマホ' });
+      const { body: memos } = await agent.get('/memos').expect(200);
+      expect(memos[0].title).toBe('スマホ');
+    });
+
+    it('basedOnを送らない古い画面からは、今までどおり書き換えられる', async () => {
+      const { agent, seen } = await writeOnPhone();
+
+      await agent
+        .patch(`/memos/${seen.id}`)
+        .send({ title: '古い画面', content })
+        .expect(200);
+    });
+
+    it('basedOnが日時でなければ400で断る', async () => {
+      const { agent, seen } = await writeOnPhone();
+
+      await agent
+        .patch(`/memos/${seen.id}`)
+        .send({ title: 'PC', content, basedOn: 'きのう' })
+        .expect(400);
+    });
+  });
+
+  describe('長い日記', () => {
+    // 1段落1000字の日記
+    const long = (chars: number) => ({
+      title: '長い日記',
+      content: {
+        type: 'doc',
+        content: Array.from({ length: chars / 1000 }, () => ({
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'あ'.repeat(1000) }],
+        })),
+      },
+    });
+
+    it('30万字までは保存できる', async () => {
+      await request(app.getHttpServer())
+        .post('/memos')
+        .send(long(300_000))
+        .expect(201);
+    });
+
+    it('それより長すぎる日記は413で断る', async () => {
+      await request(app.getHttpServer())
+        .post('/memos')
+        .send(long(400_000))
+        .expect(413);
+    });
   });
 
   describe('ピン留め', () => {
