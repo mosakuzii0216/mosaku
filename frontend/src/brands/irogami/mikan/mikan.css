@@ -1,0 +1,39 @@
+/* みかん。空の輪に、房がひとつずつ入る。形は、art.tsxに並べる */
+:root[data-theme="irogami-mikan"] {
+  color-scheme: dark;
+
+  --text: #ffeedb;
+  --text-h: #fff7ea;
+  --bg: #2e1610;
+  --border: rgba(255, 238, 219, 0.24);
+  --code-bg: #4d2a1e;
+  --accent: #ffb83d;
+  --accent-bg: rgba(255, 184, 61, 0.14);
+  --accent-border: rgba(255, 184, 61, 0.5);
+
+  --paper-ink: #2e1610;
+  --paper-1: #ff8a2b;
+  --paper-2: #ffb83d;
+  --paper-3: #ea5a37;
+  --paper-4: #6dbb5e;
+  --paper-5: #ff9b8f;
+  --paper-6: #fff1da;
+}
+
+/* 設定に並ぶ窓。輪切りのみかん */
+.theme-switch [data-theme="irogami-mikan"] {
+  --slice: calc(100% - 12px) 50% / 56px 56px no-repeat;
+
+  color: #fff7ea;
+  background:
+    radial-gradient(
+        circle,
+        transparent 20px,
+        #fff1da 20.5px 23px,
+        #ff8a2b 23.5px 27px,
+        #2e1610 27.5px
+      )
+      var(--slice),
+    repeating-conic-gradient(#ffb83d 0 34deg, #fff1da 34deg 40deg) var(--slice),
+    #2e1610;
+}
