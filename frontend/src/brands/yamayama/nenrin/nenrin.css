@@ -1,0 +1,44 @@
+/* 年輪。断面の絵。1本の線が、渦を巻いて太くなる */
+:root[data-theme="yamayama-nenrin"] {
+  color-scheme: dark;
+
+  --text: #ead9c5;
+  --text-h: #fff3e2;
+  --bg: #1c130e;
+  --border: rgba(234, 217, 197, 0.2);
+  --code-bg: #2a1d16;
+  --accent: #f6c190;
+  --accent-bg: rgba(246, 193, 144, 0.12);
+  --accent-border: rgba(246, 193, 144, 0.46);
+
+  --line-near: #f6c190;
+  --line-far: #6b4630;
+}
+
+/* 木の皮 */
+.lines .bark {
+  stroke: var(--line-far);
+}
+
+/* 設定に並ぶ窓。何重もの輪 */
+.theme-switch [data-theme="yamayama-nenrin"] {
+  color: #fff3e2;
+  background:
+    radial-gradient(
+      circle at 84% 30px,
+      #f6c190 2px,
+      transparent 2.5px 6px,
+      #6b4630 6.5px 7.5px,
+      transparent 8px 11px,
+      #6b4630 11.5px 12.5px,
+      transparent 13px 18px,
+      #a8754f 18.5px 19.5px,
+      transparent 20px 23px,
+      #f6c190 23.5px 25px,
+      transparent 25.5px 33px,
+      #6b4630 33.5px 36px,
+      transparent 36.5px
+    ),
+    #1c130e;
+  background-origin: border-box;
+}
