@@ -1,0 +1,47 @@
+/* 稜線。横から見た絵。平らな線が、書くうちに山になる */
+:root[data-theme="yamayama-ryousen"] {
+  color-scheme: dark;
+
+  --text: #d9dad6;
+  --text-h: #fbfbf8;
+  --bg: #0f1012;
+  --border: rgba(217, 218, 214, 0.2);
+  --code-bg: #1b1d20;
+  --accent: #f6f6f1;
+  --accent-bg: rgba(246, 246, 241, 0.1);
+  --accent-border: rgba(246, 246, 241, 0.42);
+
+  --line-near: #f6f6f1;
+  --line-far: #3b3e44;
+}
+
+/* 手前の山で、奥の線を隠す */
+.lines .ridge {
+  fill: var(--bg);
+}
+
+/* 設定に並ぶ窓。重なった山の線 */
+.theme-switch [data-theme="yamayama-ryousen"] {
+  color: #fbfbf8;
+  background:
+    radial-gradient(
+      ellipse 60px 34px at 84% 66px,
+      #0f1012 96%,
+      #f6f6f1 97% 100%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 54px 40px at 70% 64px,
+      #0f1012 96%,
+      #8f9296 97% 100%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 50px 50px at 90% 62px,
+      #0f1012 97%,
+      #3b3e44 98% 100%,
+      transparent
+    ),
+    #0f1012;
+  background-origin: border-box;
+}

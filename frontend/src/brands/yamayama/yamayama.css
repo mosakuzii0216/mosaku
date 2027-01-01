@@ -1,0 +1,120 @@
+/* yamayama(ことばの線)。細い字と、1色の線だけの形。
+ * 線の色は、手前(--line-near)と奥(--line-far)の2つを、それぞれのテーマが決める */
+:root[data-theme^="yamayama-"] {
+  --sans:
+    "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --heading: var(--sans);
+}
+
+/* 奥の絵。画面の幅いっぱいに、下の端にそろえて引く */
+.lines svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* 線の太さは、絵の大きさに合わせて伸び縮みさせない */
+.lines :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+}
+
+.lines path {
+  fill: none;
+  stroke: var(--line-near);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* いま書いているところ。小さな点と、にじんだ光 */
+.line-tip {
+  fill: var(--line-near);
+}
+
+.line-halo {
+  fill: var(--line-near);
+  opacity: 0.2;
+}
+
+/* 広い画面では、日記の列に地の色を敷いて、線をふちで薄く消す。字の裏に、線を通さない */
+@media (min-width: 1000px) {
+  :root[data-theme^="yamayama-"] .page > :first-child {
+    background: var(--bg);
+    box-shadow: 0 0 24px 20px var(--bg);
+  }
+}
+
+/* 狭い画面では、絵を文章の下に、下の端まで広げる。いつも全部が見える高さを取る */
+@media (max-width: 999px) {
+  .page:has(.lines) {
+    padding-bottom: 0;
+  }
+
+  /* 日記の列(640px)より広くても、絵は画面の端から端まで。
+   * 100vwはスクロールバーの幅も入るので、はみ出した分は切る */
+  .sky.lines {
+    margin-inline: calc((100% - 100vw) / 2);
+  }
+
+  #root:has(.lines) {
+    overflow-x: clip;
+  }
+
+  .lines {
+    min-height: 56vw;
+  }
+}
+
+@media (max-width: 599px) {
+  .lines {
+    min-height: 84vw;
+  }
+}
+
+/* ボタンは、枠を外して字だけにする */
+:root[data-theme^="yamayama-"] .menu-trigger {
+  padding-inline: 0;
+  border-color: transparent;
+  border-radius: 0;
+}
+
+:root[data-theme^="yamayama-"] .menu-trigger[aria-expanded="true"] {
+  background: none;
+  border-bottom-color: var(--accent);
+}
+
+/* 検索欄は、下の線だけ残す */
+:root[data-theme^="yamayama-"] .search-input {
+  padding-inline: 0;
+  background: none;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+/* 丸いものを、全部まっすぐにする */
+:root[data-theme^="yamayama-"]
+  :is(
+    .day-step,
+    .tag,
+    .tag-add,
+    .ghost-button,
+    .menu-panel,
+    .tag-panel,
+    .tag-panel :is(input, button),
+    .modal,
+    .theme-switch button
+  ) {
+  border-radius: 0;
+}
+
+:root[data-theme^="yamayama-"] .title-input {
+  font-weight: 500;
+}
+
+/* 保存の知らせは、線の上に出るので、地を敷く */
+:root[data-theme^="yamayama-"] .memo-status:not(:empty) {
+  padding: 2px var(--s2);
+  background: var(--bg);
+}
