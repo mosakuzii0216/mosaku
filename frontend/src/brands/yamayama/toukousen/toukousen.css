@@ -1,0 +1,77 @@
+/* 等高線。上から見た絵。地図の上に、書いた分だけ道が伸びる */
+:root[data-theme="yamayama-toukousen"] {
+  color-scheme: dark;
+
+  --text: #d5e2d8;
+  --text-h: #f4fbf3;
+  --bg: #0b1412;
+  --border: rgba(213, 226, 216, 0.2);
+  --code-bg: #14211d;
+  --accent: #d6e9ca;
+  --accent-bg: rgba(214, 233, 202, 0.1);
+  --accent-border: rgba(214, 233, 202, 0.42);
+
+  --line-near: #d6e9ca;
+  --line-mid: #356556;
+  --line-far: #1f3f36;
+}
+
+.lines .contour {
+  stroke: var(--line-far);
+  stroke-width: 1.1px;
+}
+
+/* 5本に1本だけ、少し明るくする(本物の地図の計曲線と同じ) */
+.lines .contour:nth-child(5n + 3) {
+  stroke: var(--line-mid);
+  stroke-width: 1.5px;
+}
+
+.road {
+  stroke-width: 2.2px;
+}
+
+.lines .road-glow {
+  stroke-width: 7px;
+  opacity: 0.16;
+}
+
+/* 1文ごとに残る、道の印 */
+.road-sign {
+  fill: var(--bg);
+  stroke: var(--line-near);
+  stroke-width: 1.5px;
+}
+
+/* 文章の下に敷くときは、地図の上の端を薄く消す。
+ * 地図が場所より縦に長いと上が切れるので、場所の上の端も同じように消す */
+@media (max-width: 999px) {
+  .contour-map {
+    mask-image: linear-gradient(transparent, #000 20%);
+  }
+
+  .lines:has(.contour-map) {
+    mask-image: linear-gradient(transparent, #000 12vw);
+  }
+}
+
+/* 設定に並ぶ窓。山の等高線と、道 */
+.theme-switch [data-theme="yamayama-toukousen"] {
+  color: #f4fbf3;
+  background:
+    radial-gradient(circle at 84% 22px, #d6e9ca 2.5px, transparent 3px),
+    radial-gradient(
+      ellipse 60px 42px at 84% 24px,
+      transparent 20%,
+      #356556 22% 24%,
+      transparent 26% 42%,
+      #1f3f36 44% 46%,
+      transparent 48% 66%,
+      #1f3f36 68% 70%,
+      transparent 72% 94%,
+      #1f3f36 96% 98%,
+      transparent
+    ),
+    #0b1412;
+  background-origin: border-box;
+}
